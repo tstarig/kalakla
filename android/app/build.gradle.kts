@@ -17,7 +17,7 @@ val flutterVersionCode = localProperties.getProperty("flutter.versionCode") ?: "
 val flutterVersionName = localProperties.getProperty("flutter.versionName") ?: "1.0"
 
 android {
-    namespace = "com.example.nour_new"
+    namespace = "com.abualaa.nour"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -33,13 +33,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.nour_new"
+        applicationId = "com.abualaa.nour"
         minSdk = flutter.minSdkVersion
         targetSdk = 34
-
-        // هنا تم تصحيح طريقة كتابة الأرقام لتناسب Kotlin
-        versionCode = flutterVersionCode.toInt()
-        versionName = flutterVersionName
+        versionCode = 1
+        versionName = "1.0.0"
     }
 
     buildTypes {

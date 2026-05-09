@@ -849,8 +849,8 @@ class _AzkarDetailsPageState extends State<AzkarDetailsPage> {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
       // جلب القيمة التي حفظها المستخدم في "صفحة الإعدادات"
-      _fontSize = double.tryParse(prefs.getString('fontSize') ?? '24') ?? 24.0;
-      _fontFamily = prefs.getString('font') ?? 'Amiri';
+      _fontSize = double.tryParse(prefs.getString('fontSize') ?? '20') ?? 24.0;
+      _fontFamily = prefs.getString('font') ?? 'Scheherazade';
     });
   }
 
@@ -1283,7 +1283,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
             children: [
               _buildSectionTitle("إعدادات الخط العربي"),
-              _build3DDropdownButton("نوع الخط", selectedFont, ['Amiri','AmiriBold' ,'UthmanTNB', 'AmiriQuran', 'ZakhrfaOutline', 'Scheherazade', 'ScheherazadeBold','DigitalKhat', 'MeQuran', 'TajweedV4', 'Zakhrfa', 'HafsScript'], (v) => setState(() => selectedFont = v!)),
+              _build3DDropdownButton("نوع الخط", selectedFont, ['AmiriBold' ,'UthmanTNB', 'AmiriQuran', 'ZakhrfaOutline', 'Scheherazade', 'ScheherazadeBold', 'MeQuran', 'Zakhrfa', 'HafsScript'], (v) => setState(() => selectedFont = v!)),
               _build3DDropdownButton("الحجم", selectedFontSize, ['18', '22', '24', '28', '32'], (v) => setState(() => selectedFontSize = v!)),
               _build3DDropdownButton("السمك", selectedFontWeight, ['Normal', 'Bold','blackBold'], (v) => setState(() => selectedFontWeight = v!)),
 

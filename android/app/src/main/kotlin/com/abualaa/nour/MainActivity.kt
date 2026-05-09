@@ -1,4 +1,4 @@
-package com.example.nour_new
+package com.abualaa.nour
 
 import io.flutter.embedding.android.FlutterActivity
 

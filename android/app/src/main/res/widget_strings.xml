@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prayer_widget_label">مواقيت الصلاة - نور الهدى</string>
+    <string name="prayer_widget_desc">الصلاة القادمة مع عدّاد تنازلي وأوقات اليوم</string>
+    <string name="azkar_widget_label">أذكار - نور الهدى</string>
+    <string name="azkar_widget_desc">ذكر يتغيّر كل ساعة وزر لتبديله</string>
+    <string name="azkar_next_desc">ذكر آخر</string>
+</resources>

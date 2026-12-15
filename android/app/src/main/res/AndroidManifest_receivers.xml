@@ -1,0 +1,26 @@
+<!-- ضع هذين العنصرين داخل <application> في android/app/src/main/AndroidManifest.xml
+     (بجانب الـ receivers الموجودة للإشعارات) -->
+
+<receiver
+    android:name=".PrayerWidgetProvider"
+    android:exported="true"
+    android:label="@string/prayer_widget_label">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+    </intent-filter>
+    <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/prayer_widget_info" />
+</receiver>
+
+<receiver
+    android:name=".AzkarWidgetProvider"
+    android:exported="true"
+    android:label="@string/azkar_widget_label">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+    </intent-filter>
+    <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/azkar_widget_info" />
+</receiver>

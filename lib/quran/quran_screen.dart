@@ -32,7 +32,7 @@ List<int> _parseValidBookmarkPages(List<String> values) {
 // ==========================================
 // 🌟 أدوات التصميم المشتركة لشاشات الفهرس والمرجعيات
 // ==========================================
-class _QPalette {
+class QPalette {
   final Color bg;
   final Color overlay;
   final Color pattern;
@@ -42,7 +42,7 @@ class _QPalette {
   final Color text;
   final Color muted;
 
-  const _QPalette({
+  const QPalette({
     required this.bg,
     required this.overlay,
     required this.pattern,
@@ -53,10 +53,10 @@ class _QPalette {
     required this.muted,
   });
 
-  static _QPalette of(String theme) {
+  static QPalette of(String theme) {
     switch (theme) {
       case 'dark':
-        return const _QPalette(
+        return const QPalette(
           bg: Color(0xFF121212),
           overlay: Color(0xEB101010),
           pattern: Color(0x14D4B24C),
@@ -67,7 +67,7 @@ class _QPalette {
           muted: Color(0xFFA8A08C),
         );
       case 'green':
-        return const _QPalette(
+        return const QPalette(
           bg: Color(0xFFE8F5E9),
           overlay: Color(0xD9E8F5E9),
           pattern: Color(0x1A1B5E20),
@@ -78,7 +78,7 @@ class _QPalette {
           muted: Color(0xFF4E6B52),
         );
       case 'colorful':
-        return const _QPalette(
+        return const QPalette(
           bg: Color(0xFF0F172A),
           overlay: Color(0xEB0F172A),
           pattern: Color(0x14FFD166),
@@ -89,7 +89,7 @@ class _QPalette {
           muted: Color(0xFF94A3B8),
         );
       default:
-        return const _QPalette(
+        return const QPalette(
           bg: Color(0xFFFDF5E6),
           overlay: Color(0xDBF6EEDF),
           pattern: Color(0x1F8D6E63),
@@ -103,14 +103,14 @@ class _QPalette {
   }
 }
 
-const Color _qOnGold = Color(0xFF3E2A12);
-const List<Color> _qGoldGradient = [Color(0xFFFFF3C4), Color(0xFFD4AF37), Color(0xFF8B6508)];
+const Color qOnGold = Color(0xFF3E2A12);
+const List<Color> qGoldGradient = [Color(0xFFFFF3C4), Color(0xFFD4AF37), Color(0xFF8B6508)];
 
 // أنواع السور (true = مكية) وعدد آياتها، بترتيب المصحف
-const List<bool> _kSurahMeccan = [true, false, false, false, false, true, true, false, false, true, true, true, false, true, true, true, true, true, true, true, true, false, true, false, true, true, true, true, true, true, true, true, false, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, true, true, true, true, true, false, true, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, true, true, true, true, true, true, true, true, true, true, false, true, true, true, true];
-const List<int> _kSurahAyahTotals = [7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6];
+const List<bool> kSurahMeccan = [true, false, false, false, false, true, true, false, false, true, true, true, false, true, true, true, true, true, true, true, true, false, true, false, true, true, true, true, true, true, true, true, false, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, true, true, true, true, true, false, true, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, true, true, true, true, true, true, true, true, true, true, false, true, true, true, true];
+const List<int> kSurahAyahTotals = [7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6];
 
-const Map<String, Map<String, String>> _qTexts = {
+const Map<String, Map<String, String>> qTexts = {
   'ar': {
     'surahs': 'السور', 'marks': 'المرجعيات', 'meccan': 'مكية', 'medinan': 'مدنية', 'ayahs': 'آية', 'page': 'صفحة',
     'bm_title': 'الصفحة {p}', 'bm_sub': 'اضغط للانتقال المباشر',
@@ -137,9 +137,9 @@ const Map<String, Map<String, String>> _qTexts = {
   },
 };
 
-Map<String, String> _qTr(String lang) => _qTexts[lang] ?? _qTexts['en']!;
+Map<String, String> qTr(String lang) => qTexts[lang] ?? qTexts['en']!;
 
-String _qDigits(int n, String lang) {
+String qDigits(int n, String lang) {
   final String s = n.toString();
   if (lang != 'ar') return s;
   const List<String> ar = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -147,7 +147,7 @@ String _qDigits(int n, String lang) {
 }
 
 // ميدالية ذهبية بداخلها رقم (أو أيقونة)
-Widget _qMedallion(_QPalette p, {String? label, IconData? icon, double size = 54, double fontSize = 18}) {
+Widget qMedallion(QPalette p, {String? label, IconData? icon, double size = 54, double fontSize = 18}) {
   return SizedBox(
     width: size,
     height: size,
@@ -157,7 +157,7 @@ Widget _qMedallion(_QPalette p, {String? label, IconData? icon, double size = 54
         Container(
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            gradient: LinearGradient(colors: _qGoldGradient, begin: Alignment.topLeft, end: Alignment.bottomRight),
+            gradient: LinearGradient(colors: qGoldGradient, begin: Alignment.topLeft, end: Alignment.bottomRight),
           ),
         ),
         Container(
@@ -177,7 +177,7 @@ Widget _qMedallion(_QPalette p, {String? label, IconData? icon, double size = 54
   );
 }
 
-Widget _qOrnamentDivider(_QPalette p) {
+Widget qOrnamentDivider(QPalette p) {
   return Row(
     children: [
       Expanded(
@@ -200,7 +200,7 @@ Widget _qOrnamentDivider(_QPalette p) {
   );
 }
 
-BoxDecoration _qCardDecoration(_QPalette p, {double radius = 20}) {
+BoxDecoration qCardDecoration(QPalette p, {double radius = 20}) {
   return BoxDecoration(
     gradient: LinearGradient(colors: [p.tileA, p.tileB], begin: Alignment.topCenter, end: Alignment.bottomCenter),
     borderRadius: BorderRadius.circular(radius),
@@ -258,7 +258,7 @@ double _qCos(double x) => math.cos(x);
 double _qSin(double x) => math.sin(x);
 
 // خلفية موحّدة: الصورة + طبقة لون + زخرفة النجوم
-Widget _qBackground(_QPalette p) {
+Widget qBackground(QPalette p) {
   return Stack(
     children: [
       Positioned.fill(child: Image.asset('assets/images/face.jpg', fit: BoxFit.cover)),
@@ -272,7 +272,7 @@ Widget _qBackground(_QPalette p) {
   );
 }
 
-Future<String> _qLoadTheme() async {
+Future<String> qLoadTheme() async {
   final prefs = await SharedPreferences.getInstance();
   return prefs.getString('app_theme') ?? 'classic';
 }
@@ -299,7 +299,7 @@ class _SurahIndexScreenState extends State<SurahIndexScreen> {
   }
 
   Future<void> _initTheme() async {
-    final String theme = await _qLoadTheme();
+    final String theme = await qLoadTheme();
     if (mounted) setState(() => _theme = theme);
   }
 
@@ -324,7 +324,7 @@ class _SurahIndexScreenState extends State<SurahIndexScreen> {
     );
   }
 
-  Widget _buildTabs(_QPalette p, String surahsText, String bookmarksText) {
+  Widget _buildTabs(QPalette p, String surahsText, String bookmarksText) {
     Widget tab(int i, IconData icon, String label) {
       final bool selected = _currentIndex == i;
       return Expanded(
@@ -341,7 +341,7 @@ class _SurahIndexScreenState extends State<SurahIndexScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 20, color: selected ? _qOnGold : p.gold),
+                Icon(icon, size: 20, color: selected ? qOnGold : p.gold),
                 const SizedBox(width: 7),
                 Flexible(
                   child: Text(
@@ -352,7 +352,7 @@ class _SurahIndexScreenState extends State<SurahIndexScreen> {
                       fontFamily: 'KSARegularBold',
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: selected ? _qOnGold : p.text,
+                      color: selected ? qOnGold : p.text,
                     ),
                   ),
                 ),
@@ -379,7 +379,7 @@ class _SurahIndexScreenState extends State<SurahIndexScreen> {
     );
   }
 
-  Widget _buildHeader(_QPalette p, String lang, String surahsText, String bookmarksText) {
+  Widget _buildHeader(QPalette p, String lang, String surahsText, String bookmarksText) {
     final AppLocalizations? loc = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
@@ -430,7 +430,7 @@ class _SurahIndexScreenState extends State<SurahIndexScreen> {
           const SizedBox(height: 10),
           _buildTabs(p, surahsText, bookmarksText),
           const SizedBox(height: 10),
-          _qOrnamentDivider(p),
+          qOrnamentDivider(p),
         ],
       ),
     );
@@ -439,8 +439,8 @@ class _SurahIndexScreenState extends State<SurahIndexScreen> {
   @override
   Widget build(BuildContext context) {
     final String currentLocale = Localizations.localeOf(context).languageCode;
-    final Map<String, String> t = _qTr(currentLocale);
-    final _QPalette p = _QPalette.of(_theme);
+    final Map<String, String> t = qTr(currentLocale);
+    final QPalette p = QPalette.of(_theme);
 
     return Directionality(
       textDirection: currentLocale == 'ar' ? ui.TextDirection.rtl : ui.TextDirection.ltr,
@@ -448,7 +448,7 @@ class _SurahIndexScreenState extends State<SurahIndexScreen> {
         backgroundColor: p.bg,
         body: Stack(
           children: [
-            Positioned.fill(child: _qBackground(p)),
+            Positioned.fill(child: qBackground(p)),
             SafeArea(
               child: Column(
                 children: [
@@ -499,7 +499,7 @@ class _SurahListContentState extends State<SurahListContent> {
   }
 
   Future<void> _initTheme() async {
-    final String theme = await _qLoadTheme();
+    final String theme = await qLoadTheme();
     if (mounted) setState(() => _theme = theme);
   }
 
@@ -518,8 +518,8 @@ class _SurahListContentState extends State<SurahListContent> {
     "Al-Masad", "Al-Ikhlas", "Al-Falaq", "An-Nas"
   ];
 
-  Widget _buildSurahCard(_QPalette p, int surahNum, int pageNum, String lang) {
-    final Map<String, String> t = _qTr(lang);
+  Widget _buildSurahCard(QPalette p, int surahNum, int pageNum, String lang) {
+    final Map<String, String> t = qTr(lang);
 
     String surahNameDisplay;
     if (lang == 'ar') {
@@ -533,8 +533,8 @@ class _SurahListContentState extends State<SurahListContent> {
     }
 
     final bool known = surahNum >= 1 && surahNum <= 114;
-    final bool meccan = known ? _kSurahMeccan[surahNum - 1] : true;
-    final int ayahCount = known ? _kSurahAyahTotals[surahNum - 1] : 0;
+    final bool meccan = known ? kSurahMeccan[surahNum - 1] : true;
+    final int ayahCount = known ? kSurahAyahTotals[surahNum - 1] : 0;
     final Color typeColor = meccan ? p.gold : const Color(0xFF2E9E57);
 
     return Padding(
@@ -550,11 +550,11 @@ class _SurahListContentState extends State<SurahListContent> {
             );
           },
           child: Ink(
-            decoration: _qCardDecoration(p),
+            decoration: qCardDecoration(p),
             padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
             child: Row(
               children: [
-                _qMedallion(p, label: _qDigits(surahNum, lang), size: 54, fontSize: surahNum >= 100 ? 15 : 18),
+                qMedallion(p, label: qDigits(surahNum, lang), size: 54, fontSize: surahNum >= 100 ? 15 : 18),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -591,7 +591,7 @@ class _SurahListContentState extends State<SurahListContent> {
                           ),
                           if (known)
                             Text(
-                              "${_qDigits(ayahCount, lang)} ${t['ayahs']}",
+                              "${qDigits(ayahCount, lang)} ${t['ayahs']}",
                               style: TextStyle(fontFamily: 'KSARegularBold', fontSize: 11.5, color: p.muted),
                             ),
                         ],
@@ -613,7 +613,7 @@ class _SurahListContentState extends State<SurahListContent> {
                       Text(t['page']!, maxLines: 1, style: TextStyle(fontFamily: 'KSARegularBold', fontSize: 10, color: p.muted)),
                       const SizedBox(height: 1),
                       Text(
-                        _qDigits(pageNum, lang),
+                        qDigits(pageNum, lang),
                         style: TextStyle(fontFamily: 'KSARegularBold', fontSize: 17, fontWeight: FontWeight.bold, color: p.gold, height: 1.1),
                       ),
                     ],
@@ -630,7 +630,7 @@ class _SurahListContentState extends State<SurahListContent> {
   @override
   Widget build(BuildContext context) {
     final String currentLocale = Localizations.localeOf(context).languageCode;
-    final _QPalette p = _QPalette.of(_theme);
+    final QPalette p = QPalette.of(_theme);
 
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: _surahsFuture,
@@ -641,7 +641,7 @@ class _SurahListContentState extends State<SurahListContent> {
         if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return Center(
             child: Text(
-              _qTr(currentLocale)['empty_db']!,
+              qTr(currentLocale)['empty_db']!,
               style: TextStyle(color: p.text, fontFamily: 'KSARegularBold'),
             ),
           );
@@ -686,7 +686,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
   }
 
   Future<void> _initTheme() async {
-    final String theme = await _qLoadTheme();
+    final String theme = await qLoadTheme();
     if (mounted) setState(() => _theme = theme);
   }
 
@@ -710,14 +710,14 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     setState(() {});
   }
 
-  Widget _buildEmptyState(_QPalette p, Map<String, String> t) {
+  Widget _buildEmptyState(QPalette p, Map<String, String> t) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(28),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _qMedallion(p, icon: Icons.bookmark_border_rounded, size: 84),
+            qMedallion(p, icon: Icons.bookmark_border_rounded, size: 84),
             const SizedBox(height: 22),
             Text(
               "وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ (55)",
@@ -742,7 +742,7 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
     );
   }
 
-  Widget _buildBookmarkCard(_QPalette p, int savedPage, String lang, Map<String, String> t) {
+  Widget _buildBookmarkCard(QPalette p, int savedPage, String lang, Map<String, String> t) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
@@ -756,18 +756,18 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
             );
           },
           child: Ink(
-            decoration: _qCardDecoration(p),
+            decoration: qCardDecoration(p),
             padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
             child: Row(
               children: [
-                _qMedallion(p, icon: Icons.bookmark_rounded, size: 50),
+                qMedallion(p, icon: Icons.bookmark_rounded, size: 50),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        t['bm_title']!.replaceAll('{p}', _qDigits(savedPage, lang)),
+                        t['bm_title']!.replaceAll('{p}', qDigits(savedPage, lang)),
                         style: TextStyle(fontFamily: 'KSARegularBold', fontWeight: FontWeight.bold, fontSize: 16, color: p.text),
                       ),
                       const SizedBox(height: 2),
@@ -793,8 +793,8 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
   @override
   Widget build(BuildContext context) {
     final String currentLocale = Localizations.localeOf(context).languageCode;
-    final Map<String, String> t = _qTr(currentLocale);
-    final _QPalette p = _QPalette.of(_theme);
+    final Map<String, String> t = qTr(currentLocale);
+    final QPalette p = QPalette.of(_theme);
 
     return FutureBuilder<List<int>>(
       future: _getBookmarksList(),

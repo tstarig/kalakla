@@ -1,4 +1,7 @@
 package com.nour.alhuda.app
 
-class MainActivity {
-}
+import io.flutter.embedding.android.FlutterActivity
+
+
+
+class MainActivity : FlutterActivity()

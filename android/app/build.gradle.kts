@@ -6,7 +6,7 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// هذه الأسطر هي التي ستحل مشكلة Unresolved reference
+// 1. قراءة ملف local.properties الافتراضي ل فلاتر
 val localProperties = Properties()
 val localPropertiesFile = rootProject.file("local.properties")
 if (localPropertiesFile.exists()) {
@@ -16,33 +16,59 @@ if (localPropertiesFile.exists()) {
 val flutterVersionCode = localProperties.getProperty("flutter.versionCode") ?: "1"
 val flutterVersionName = localProperties.getProperty("flutter.versionName") ?: "1.0"
 
+// 2. قراءة ملف key.properties الجديد الذي أنشأناه للمفتاح
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+}
+
 android {
-    namespace = "com.abualaa.nour"
-    compileSdk = flutter.compileSdkVersion
+    namespace = "com.nour.alhuda.app"
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
+
+    // 3. تعريف مفتاح التوقيع الـ release داخل الأندرويد بالمعايير الجديدة
+    signingConfigs {
+        create("release") {
+            keyAlias = keystoreProperties.getProperty("keyAlias")
+            keyPassword = keystoreProperties.getProperty("keyPassword")
+            storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
+            storePassword = keystoreProperties.getProperty("storePassword")
+        }
+    }
 
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     kotlinOptions {
-        // تم تحديث هذا السطر لإزالة التنبيه (deprecated)
-        jvmTarget = "1.8"
+        jvmTarget = "17"
     }
 
     defaultConfig {
-        applicationId = "com.abualaa.nour"
+        applicationId = "com.nour.alhuda.app"
         minSdk = flutter.minSdkVersion
-        targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        targetSdk = 36
+
+        // 🌟 التحديث هنا ليطابق الإصدار الجديد للرفع على الكونسول
+        // القيمة القديمة التي تسببت في المشكلة
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+
+        multiDexEnabled = true
     }
 
     buildTypes {
         getByName("release") {
-            signingConfig = signingConfigs.getByName("debug")
+            // 4. ربط نسخة الـ release بمفتاح التوقيع الحقيقي بدلاً من الـ debug
+            signingConfig = signingConfigs.getByName("release")
+
+            // 🌟 أضف هذين السطرين هنا لتفعيل أداة R8 وتحسين الأداء وإزالة الكود الزائد
+            isMinifyEnabled = true
+            isShrinkResources = false
         }
     }
 }
@@ -53,4 +79,5 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    implementation("com.android.support:multidex:1.0.3")
 }

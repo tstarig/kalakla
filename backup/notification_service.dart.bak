@@ -1,0 +1,417 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/foundation.dart';
+import 'package:adhan/adhan.dart';
+import 'main.dart';
+
+class NotificationService {
+  NotificationService._();
+
+  static final NotificationService instance = NotificationService._();
+
+  final FlutterLocalNotificationsPlugin _notifications =
+  FlutterLocalNotificationsPlugin();
+
+  bool _initialized = false;
+
+  // ---------------------------------------------------------------------------
+  // القنوات (قناة الأذان رُقّيت إلى v6 لتجاوز ذاكرة أندرويد وفرض إعدادات الصوت من جديد)
+  // ---------------------------------------------------------------------------
+
+  final AndroidNotificationChannel _prayerChannel =
+  const AndroidNotificationChannel(
+    'prayer_channel_v6',
+    'مواقيت الصلاة',
+    description: 'إشعارات أوقات الصلاة والأذان',
+    importance: Importance.max,
+    playSound: true,
+    sound: RawResourceAndroidNotificationSound('adhan'),
+    audioAttributesUsage: AudioAttributesUsage.alarm,
+    enableVibration: true,
+  );
+
+  // ---------------------------------------------------------------------------
+  // تفاصيل الإشعارات (متوافقة مع القنوات الجديدة ومصنفة كمنبه عالي الأهمية)
+  // ---------------------------------------------------------------------------
+
+  static const AndroidNotificationDetails _prayerDetails =
+  AndroidNotificationDetails(
+    'prayer_channel_v6',
+    'مواقيت الصلاة',
+    channelDescription: 'إشعارات أوقات الصلاة والأذان',
+    importance: Importance.max,
+    priority: Priority.max,
+    playSound: true,
+    sound: RawResourceAndroidNotificationSound('adhan'),
+    audioAttributesUsage: AudioAttributesUsage.alarm,
+    enableVibration: true,
+    category: AndroidNotificationCategory.alarm,
+    fullScreenIntent: true,
+    visibility: NotificationVisibility.public,
+  );
+
+  // ---------------------------------------------------------------------------
+  // التهيئة والأذونات
+  // ---------------------------------------------------------------------------
+
+  Future<void> initialize() async {
+    if (_initialized) return;
+
+    tz_data.initializeTimeZones();
+    tz.setLocalLocation(tz.getLocation('Asia/Riyadh'));
+
+    const AndroidInitializationSettings androidSettings =
+    AndroidInitializationSettings('@mipmap/ic_launcher');
+
+    const InitializationSettings settings = InitializationSettings(
+      android: androidSettings,
+    );
+
+    await _notifications.initialize(
+      settings: settings,
+      onDidReceiveNotificationResponse: _onNotificationResponse,
+    );
+
+    await createChannels();
+
+    _initialized = true;
+  }
+
+  Future<void> createChannels() async {
+    final AndroidFlutterLocalNotificationsPlugin? androidPlugin =
+    _notifications.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+
+    await androidPlugin?.createNotificationChannel(_prayerChannel);
+    await _cleanupLegacy(androidPlugin);
+  }
+
+  static const List<int> _legacyKursyIds = [880, 881, 888, 889];
+  static const List<String> _legacyChannelIds = [
+    'prayer_channel',
+    'prayer_channel_v2',
+    'prayer_channel_v3',
+    'prayer_channel_v4',
+    'prayer_channel_v5',
+    'kursy_channel',
+    'kursy_channel_v2',
+    'kursy_channel_v3',
+  ];
+
+  /// تنظيف ما خلّفته الإصدارات السابقة (مرة واحدة فقط):
+  /// إشعارات آية الكرسي المجدولة (6 صباحاً و6 مساءً) والقنوات القديمة.
+  Future<void> _cleanupLegacy(AndroidFlutterLocalNotificationsPlugin? androidPlugin) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('legacy_notifications_cleaned_v6') ?? false) return;
+
+    for (final int id in _legacyKursyIds) {
+      try {
+        await _notifications.cancel(id: id);
+      } catch (e) {
+        debugPrint('تعذّر إلغاء إشعار قديم $id: $e');
+      }
+    }
+
+    // صيغة deleteNotificationChannel تختلف بين إصدارات المكتبة (مُسمّاة أو موضعية)،
+    // فنجرّب الصيغتين بأمان بدل أن نكسر البناء.
+    final dynamic dyn = androidPlugin;
+    for (final String channelId in _legacyChannelIds) {
+      try {
+        await dyn?.deleteNotificationChannel(channelId: channelId);
+      } catch (_) {
+        try {
+          await dyn?.deleteNotificationChannel(channelId);
+        } catch (e) {
+          debugPrint('تعذّر حذف القناة القديمة $channelId: $e');
+        }
+      }
+    }
+
+    await prefs.setBool('legacy_notifications_cleaned_v6', true);
+  }
+
+  Future<bool> requestAzanPermissions() async {
+    if (!_initialized) {
+      await initialize();
+    }
+
+    final AndroidFlutterLocalNotificationsPlugin? androidPlugin =
+    _notifications.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+
+    final bool notificationGranted =
+        await androidPlugin?.requestNotificationsPermission() ?? true;
+
+    await androidPlugin?.requestExactAlarmsPermission();
+    await androidPlugin?.requestFullScreenIntentPermission();
+
+    return notificationGranted;
+  }
+
+  // ---------------------------------------------------------------------------
+  // حالة الأذونات (تُستخدم في شاشة الإعدادات لإرشاد المستخدم)
+  // ---------------------------------------------------------------------------
+
+  /// هل إشعارات التطبيق مفعّلة في النظام؟
+  Future<bool> areNotificationsEnabled() async {
+    if (!_initialized) {
+      await initialize();
+    }
+    final AndroidFlutterLocalNotificationsPlugin? androidPlugin =
+    _notifications.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    return await androidPlugin?.areNotificationsEnabled() ?? true;
+  }
+
+  /// هل إذن «المنبّهات والتذكيرات» ممنوح؟ (ضروري لدقة وقت الأذان على أندرويد 12 فما فوق)
+  Future<bool> canScheduleExactAlarms() async {
+    if (!_initialized) {
+      await initialize();
+    }
+    final AndroidFlutterLocalNotificationsPlugin? androidPlugin =
+    _notifications.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    return await androidPlugin?.canScheduleExactNotifications() ?? true;
+  }
+
+  /// يفتح صفحة «المنبّهات والتذكيرات» في إعدادات النظام إن لم يكن الإذن ممنوحاً.
+  Future<void> openExactAlarmSettings() async {
+    if (!_initialized) {
+      await initialize();
+    }
+    final AndroidFlutterLocalNotificationsPlugin? androidPlugin =
+    _notifications.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+    await androidPlugin?.requestExactAlarmsPermission();
+  }
+
+  void _onNotificationResponse(NotificationResponse response) {
+    final String? payload = response.payload;
+    debugPrint("تم النقر على الإشعار، الـ Payload هو: $payload");
+
+    if (payload == 'prayer') {
+      navigatorKey.currentState?.pushNamed('/prayers_screen');
+    } else if (payload == 'ayat_kursy') {
+      navigatorKey.currentState?.pushNamed('/quran_screen');
+    }
+  }
+
+  Future<AndroidScheduleMode> _scheduleMode() async {
+    final AndroidFlutterLocalNotificationsPlugin? androidPlugin =
+    _notifications.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+
+    final bool? canExact = await androidPlugin?.canScheduleExactNotifications();
+
+    if (canExact == false) {
+      debugPrint('⚠️ إذن المنبّهات الدقيقة غير ممنوح، سيتم استخدام الجدولة التقريبية');
+      return AndroidScheduleMode.inexactAllowWhileIdle;
+    }
+    return AndroidScheduleMode.exactAllowWhileIdle;
+  }
+
+  // ---------------------------------------------------------------------------
+  // الأذان
+  // ---------------------------------------------------------------------------
+
+  Future<void> schedulePrayer({
+    required int id,
+    required String prayerName,
+    required DateTime prayerTime,
+    required String city,
+  }) async {
+    if (!_initialized) {
+      await initialize();
+    }
+
+    if (prayerTime.isBefore(DateTime.now())) {
+      return;
+    }
+
+    final tz.TZDateTime scheduledDate = tz.TZDateTime.from(prayerTime, tz.local);
+    final AndroidScheduleMode mode = await _scheduleMode();
+
+    await _notifications.zonedSchedule(
+      id: id,
+      title: 'حان وقت صلاة $prayerName',
+      body: 'حي على الصلاة • أذان $prayerName في $city',
+      scheduledDate: scheduledDate,
+      notificationDetails: const NotificationDetails(android: _prayerDetails),
+      androidScheduleMode: mode,
+      payload: 'prayer',
+    );
+  }
+
+  Future<void> cancelPrayer(int id) async {
+    if (!_initialized) await initialize();
+    await _notifications.cancel(id: id);
+  }
+
+  static const List<String> _prayerNames = [
+    'الفجر',
+    'الظهر',
+    'العصر',
+    'المغرب',
+    'العشاء',
+  ];
+
+  int _prayerId(int dayOffset, int prayerIndex) => 100 + (dayOffset * 10) + prayerIndex;
+
+  Future<void> scheduleAllPrayers({
+    required double lat,
+    required double lng,
+    required String city,
+    int days = 7,
+  }) async {
+    if (!_initialized) {
+      await initialize();
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    if (!(prefs.getBool('azan_notifications_enabled') ?? true)) return;
+
+    for (int d = 0; d < days; d++) {
+      for (int p = 0; p < 5; p++) {
+        await _notifications.cancel(id: _prayerId(d, p));
+      }
+    }
+
+    final Coordinates coordinates = Coordinates(lat, lng);
+    final CalculationParameters params = CalculationMethod.umm_al_qura.getParameters();
+    final DateTime today = DateTime.now();
+    final AndroidScheduleMode mode = await _scheduleMode();
+
+    for (int d = 0; d < days; d++) {
+      final DateTime date = today.add(Duration(days: d));
+      final DateComponents comps = DateComponents(date.year, date.month, date.day);
+      final PrayerTimes times = PrayerTimes(coordinates, comps, params);
+
+      final List<DateTime> prayerTimes = [
+        times.fajr,
+        times.dhuhr,
+        times.asr,
+        times.maghrib,
+        times.isha,
+      ];
+
+      for (int p = 0; p < prayerTimes.length; p++) {
+        final DateTime prayerTime = prayerTimes[p];
+        if (prayerTime.isBefore(DateTime.now())) continue;
+
+        final tz.TZDateTime scheduledDate = tz.TZDateTime.from(prayerTime, tz.local);
+
+        await _notifications.zonedSchedule(
+          id: _prayerId(d, p),
+          title: 'حان وقت صلاة ${_prayerNames[p]}',
+          body: 'حي على الصلاة • أذان ${_prayerNames[p]} في $city',
+          scheduledDate: scheduledDate,
+          notificationDetails: const NotificationDetails(android: _prayerDetails),
+          androidScheduleMode: mode,
+          payload: 'prayer',
+        );
+      }
+    }
+  }
+
+  Future<void> scheduleAllPrayersFromSavedLocation({int days = 7}) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (!(prefs.getBool('azan_notifications_enabled') ?? true)) return;
+
+    final double lat = prefs.getDouble('latitude') ?? 24.7136;
+    final double lng = prefs.getDouble('longitude') ?? 46.6753;
+    final String city = prefs.getString('selectedCity') ?? 'الرياض';
+
+    await scheduleAllPrayers(lat: lat, lng: lng, city: city, days: days);
+  }
+
+  Future<void> stopPrayerToday(int prayerIndex) async {
+    if (!_initialized) await initialize();
+    await _notifications.cancel(id: _prayerId(0, prayerIndex));
+  }
+
+  Future<void> cancelAll() async {
+    await _notifications.cancelAll();
+  }
+
+  Future<List<PendingNotificationRequest>> getPendingNotifications() {
+    return _notifications.pendingNotificationRequests();
+  }
+
+  // ---------------------------------------------------------------------------
+  // التجارب والاختبارات
+  // ---------------------------------------------------------------------------
+
+  Future<void> testNotification() async {
+    if (!_initialized) {
+      await initialize();
+    }
+
+    final tz.TZDateTime fireAt =
+    tz.TZDateTime.now(tz.local).add(const Duration(minutes: 1));
+
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('prayer_test_fire_at', fireAt.millisecondsSinceEpoch);
+
+    await _notifications.zonedSchedule(
+      id: 999,
+      title: 'نور الهدى 🔔',
+      body: 'هذا إشعار تجريبي للتأكد من عمل نظام الإشعارات.',
+      scheduledDate: fireAt,
+      notificationDetails: const NotificationDetails(android: _prayerDetails),
+      androidScheduleMode: await _scheduleMode(),
+      payload: 'test',
+    );
+  }
+
+  Future<void> stopTestPrayerNow() async {
+    if (!_initialized) await initialize();
+    await _notifications.cancel(id: 999);
+  }
+
+  // ---------------------------------------------------------------------------
+  // آية الكرسي: أُلغيت الجدولة التلقائية (6 ص / 6 م). صارت بتحكم المستخدم
+  // من أيقونة الصوت في الشريط الذكي. الدالتان أدناه خاملتان للإبقاء على
+  // توافق أي استدعاء قديم في بقية الملفات.
+  // ---------------------------------------------------------------------------
+
+  Future<void> scheduleAyatKursyAlarm() async {
+    if (!_initialized) await initialize();
+  }
+
+  Future<void> stopKursyNow() async {
+    if (!_initialized) await initialize();
+  }
+
+  // ---------------------------------------------------------------------------
+  // التشخيص
+  // ---------------------------------------------------------------------------
+
+  Future<String> diagnose() async {
+    if (!_initialized) await initialize();
+
+    final AndroidFlutterLocalNotificationsPlugin? android =
+    _notifications.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+
+    final bool? enabled = await android?.areNotificationsEnabled();
+    final bool? exact = await android?.canScheduleExactNotifications();
+    final List<PendingNotificationRequest> pending =
+    await _notifications.pendingNotificationRequests();
+    final List<AndroidNotificationChannel> channels =
+        await android?.getNotificationChannels() ?? [];
+
+    final StringBuffer sb = StringBuffer();
+    sb.writeln('الإشعارات مفعّلة: $enabled');
+    sb.writeln('المنبّهات الدقيقة: $exact');
+    sb.writeln('المجدولة: ${pending.map((e) => e.id).toList()}');
+    for (final AndroidNotificationChannel c in channels) {
+      final AndroidNotificationSound? s = c.sound;
+      final String soundName =
+      s is RawResourceAndroidNotificationSound ? s.sound : '${s?.runtimeType}';
+      sb.writeln('قناة ${c.id}: importance=${c.importance}, sound=$soundName');
+    }
+    return sb.toString();
+  }
+}

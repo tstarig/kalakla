@@ -13,576 +13,13 @@ import 'package:audioplayers/audioplayers.dart';
 import '../core/app_localizations.dart';
 import '../core/db_helper.dart';
 import 'quran_audio.dart';
-import 'theme/quran_palette.dart';
-import 'widgets/quran_decor.dart';
-import 'theme/quran_texts.dart';
+import 'widgets/quran_page_body.dart';
+import 'widgets/quran_painters.dart';
+import 'utils/bookmark_utils.dart';
+export 'screens/surah_index_screen.dart';
+export 'screens/surah_list_content.dart';
+export 'screens/bookmarks_screen.dart';
 
-// مصحف المدينة الشائع يتكون من 604 صفحات.
-const int _quranTotalPages = 604;
-
-List<int> _parseValidBookmarkPages(List<String> values) {
-  final pages = <int>{};
-  for (final value in values) {
-    final page = int.tryParse(value.trim());
-    if (page != null && page >= 1 && page <= _quranTotalPages) {
-      pages.add(page);
-    }
-  }
-  final result = pages.toList()..sort();
-  return result;
-}
-
-// ==========================================
-// 🌟 أدوات التصميم المشتركة لشاشات الفهرس والمرجعيات
-// ==========================================
-
-
-// ==========================================
-// 1. شاشة فهرس السور والمرجعيات (SurahIndexScreen)
-// ==========================================
-class SurahIndexScreen extends StatefulWidget {
-  const SurahIndexScreen({super.key});
-
-  @override
-  State<SurahIndexScreen> createState() => _SurahIndexScreenState();
-}
-
-class _SurahIndexScreenState extends State<SurahIndexScreen> {
-  final PageController _pageController = PageController(initialPage: 0);
-  int _currentIndex = 0;
-  String _theme = 'classic';
-
-  @override
-  void initState() {
-    super.initState();
-    _initTheme();
-  }
-
-  Future<void> _initTheme() async {
-    final String theme = await qLoadTheme();
-    if (mounted) setState(() => _theme = theme);
-  }
-
-  @override
-  void dispose() {
-    // 🌟 لمنع بقاء وضع ملء الشاشة معلقاً عند الخروج
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  void _navigateToTab(int index) {
-    if (_currentIndex == index) return;
-    setState(() {
-      _currentIndex = index;
-    });
-    _pageController.animateToPage(
-      index,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
-    );
-  }
-
-  Widget _buildTabs(QPalette p, String surahsText, String bookmarksText) {
-    Widget tab(int i, IconData icon, String label) {
-      final bool selected = _currentIndex == i;
-      return Expanded(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => _navigateToTab(i),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(
-              gradient: selected ? const LinearGradient(colors: [Color(0xFFFFE082), Color(0xFFC5953B)]) : null,
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: 20, color: selected ? qOnGold : p.gold),
-                const SizedBox(width: 7),
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontFamily: 'KSARegularBold',
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: selected ? qOnGold : p.text,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [p.tileA, p.tileB]),
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: p.gold.withValues(alpha: 0.5), width: 1.3),
-      ),
-      child: Row(
-        children: [
-          tab(0, Icons.menu_book_rounded, surahsText),
-          tab(1, Icons.bookmark_rounded, bookmarksText),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader(QPalette p, String lang, String surahsText, String bookmarksText) {
-    final AppLocalizations? loc = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: () => Navigator.maybePop(context),
-                  child: Ink(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(colors: [p.tileA, p.tileB]),
-                      border: Border.all(color: p.gold.withValues(alpha: 0.6), width: 1.3),
-                    ),
-                    child: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: p.gold),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Center(
-                  child: ShaderMask(
-                    shaderCallback: (bounds) => const LinearGradient(
-                      colors: [Color(0xFFFFE082), Color(0xFFC5953B), Color(0xFF8B6508)],
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                    ).createShader(bounds),
-                    child: Text(
-                      loc?.translate('quran_menu') ?? "المصحف",
-                      style: const TextStyle(
-                        fontFamily: 'Zakhrfa',
-                        fontSize: 30,
-                        color: Colors.white,
-                        shadows: [Shadow(color: Color(0x55000000), offset: Offset(0, 2), blurRadius: 3)],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 44),
-            ],
-          ),
-          const SizedBox(height: 10),
-          _buildTabs(p, surahsText, bookmarksText),
-          const SizedBox(height: 10),
-          qOrnamentDivider(p),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final String currentLocale = Localizations.localeOf(context).languageCode;
-    final Map<String, String> t = qTr(currentLocale);
-    final QPalette p = QPalette.of(_theme);
-
-    return Directionality(
-      textDirection: currentLocale == 'ar' ? ui.TextDirection.rtl : ui.TextDirection.ltr,
-      child: Scaffold(
-        backgroundColor: p.bg,
-        body: Stack(
-          children: [
-            Positioned.fill(child: qBackground(p)),
-            SafeArea(
-              child: Column(
-                children: [
-                  _buildHeader(p, currentLocale, t['surahs']!, t['marks']!),
-                  Expanded(
-                    child: PageView(
-                      controller: _pageController,
-                      onPageChanged: (index) {
-                        setState(() {
-                          _currentIndex = index;
-                        });
-                      },
-                      children: const [
-                        SurahListContent(),
-                        BookmarksScreen(),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ==========================================
-// 2. محتوى قائمة السور (SurahListContent)
-// ==========================================
-class SurahListContent extends StatefulWidget {
-  const SurahListContent({super.key});
-
-  @override
-  State<SurahListContent> createState() => _SurahListContentState();
-}
-
-class _SurahListContentState extends State<SurahListContent> {
-  String _theme = 'classic';
-  late final Future<List<Map<String, dynamic>>> _surahsFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _surahsFuture = QuranDbHelper.getSurahs();
-    _initTheme();
-  }
-
-  Future<void> _initTheme() async {
-    final String theme = await qLoadTheme();
-    if (mounted) setState(() => _theme = theme);
-  }
-
-  static const List<String> englishSurahNames = [
-    "Al-Fatihah", "Al-Baqarah", "Aal-E-Imran", "An-Nisa'", "Al-Ma'idah", "Al-An'am", "Al-A'raf", "Al-Anfal", "At-Tawbah", "Yunus",
-    "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim", "Al-Hijr", "An-Nahl", "Al-Isra", "Al-Kahf", "Maryam", "Taha",
-    "Al-Anbiya", "Al-Hajj", "Al-Mu'minun", "An-Nur", "Al-Furqan", "Ash-Shu'ara", "An-Naml", "Al-Qasas", "Al-Ankabut", "Ar-Rum",
-    "Luqman", "As-Sajdah", "Al-Ahzab", "Saba", "Fatir", "Yas-in", "As-Saffat", "Sad", "Az-Zumar", "Ghafir",
-    "Fussilat", "Ash-Shuraa", "Az-Zukhruf", "Ad-Dukhan", "Al-Jathiyah", "Al-Ahqaf", "Muhammad", "Al-Fath", "Al-Hujurat", "Qaf",
-    "Ad-Dhariyat", "At-Tur", "An-Najm", "Al-Qamar", "Ar-Rahman", "Al-Waqi'ah", "Al-Hadid", "Al-Mujadila", "Al-Hashr", "Al-Mumtahina",
-    "As-Saff", "Al-Jumu'ah", "Al-Munafiqun", "At-Taghabun", "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqah", "Al-Ma'arij",
-    "Nuh", "Al-Jinn", "Al-Muzzammil", "Al-Muddaththir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat", "An-Naba'", "An-Nazi'at", "'Abasa",
-    "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Inshiqaq", "Al-Buruj", "At-Tariq", "Al-A'la", "Al-Ghashiyah", "Al-Fajr", "Al-Balad",
-    "Ash-Shams", "Al-Layl", "Ad-Duha", "Ash-Sharh", "At-Tin", "Al-Alaq", "Al-Qadr", "Al-Bayyinah", "Az-Zalzalah", "Al-Adiyat",
-    "Al-Qari'ah", "At-Takathur", "Al-Asr", "Al-Humazah", "Al-Fil", "Quraysh", "Al-Ma'un", "Al-Kauthar", "Al-Kafirun", "An-Nasr",
-    "Al-Masad", "Al-Ikhlas", "Al-Falaq", "An-Nas"
-  ];
-
-  Widget _buildSurahCard(QPalette p, int surahNum, int pageNum, String lang) {
-    final Map<String, String> t = qTr(lang);
-
-    String surahNameDisplay;
-    if (lang == 'ar') {
-      surahNameDisplay = surahNum == 102 ? String.fromCharCode(0xE102) : String.fromCharCode(0xE000 + surahNum);
-    } else {
-      if (surahNum >= 1 && surahNum <= englishSurahNames.length) {
-        surahNameDisplay = englishSurahNames[surahNum - 1];
-      } else {
-        surahNameDisplay = "Surah $surahNum";
-      }
-    }
-
-    final bool known = surahNum >= 1 && surahNum <= 114;
-    final bool meccan = known ? kSurahMeccan[surahNum - 1] : true;
-    final int ayahCount = known ? kSurahAyahTotals[surahNum - 1] : 0;
-    final Color typeColor = meccan ? p.gold : const Color(0xFF2E9E57);
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => QuranPageScreen(startPage: pageNum)),
-            );
-          },
-          child: Ink(
-            decoration: qCardDecoration(p),
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-            child: Row(
-              children: [
-                qMedallion(p, label: qDigits(surahNum, lang), size: 54, fontSize: surahNum >= 100 ? 15 : 18),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        surahNameDisplay,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: lang == 'ar' ? 'SurahNameV2' : 'ScheherazadeBold',
-                          fontSize: lang == 'ar' ? 34 : 21,
-                          height: 1.25,
-                          color: p.text,
-                          fontWeight: lang == 'ar' ? FontWeight.normal : FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: typeColor.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              meccan ? t['meccan']! : t['medinan']!,
-                              style: TextStyle(fontFamily: 'KSARegularBold', fontSize: 11, fontWeight: FontWeight.bold, color: typeColor),
-                            ),
-                          ),
-                          if (known)
-                            Text(
-                              "${qDigits(ayahCount, lang)} ${t['ayahs']}",
-                              style: TextStyle(fontFamily: 'KSARegularBold', fontSize: 11.5, color: p.muted),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Container(
-                  width: 52,
-                  padding: const EdgeInsets.symmetric(vertical: 7),
-                  decoration: BoxDecoration(
-                    color: p.gold.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: p.gold.withValues(alpha: 0.35), width: 1.0),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(t['page']!, maxLines: 1, style: TextStyle(fontFamily: 'KSARegularBold', fontSize: 10, color: p.muted)),
-                      const SizedBox(height: 1),
-                      Text(
-                        qDigits(pageNum, lang),
-                        style: TextStyle(fontFamily: 'KSARegularBold', fontSize: 17, fontWeight: FontWeight.bold, color: p.gold, height: 1.1),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final String currentLocale = Localizations.localeOf(context).languageCode;
-    final QPalette p = QPalette.of(_theme);
-
-    return FutureBuilder<List<Map<String, dynamic>>>(
-      future: _surahsFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return Center(child: CircularProgressIndicator(color: p.gold));
-        }
-        if (!snapshot.hasData || snapshot.data!.isEmpty) {
-          return Center(
-            child: Text(
-              qTr(currentLocale)['empty_db']!,
-              style: TextStyle(color: p.text, fontFamily: 'KSARegularBold'),
-            ),
-          );
-        }
-
-        final dbSurahs = snapshot.data!;
-
-        return ListView.builder(
-          physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-          cacheExtent: 1200,
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 50),
-          itemCount: dbSurahs.length,
-          itemBuilder: (context, index) {
-            final surah = dbSurahs[index];
-            final int surahNum = surah['number'] ?? (index + 1);
-            final int pageNum = surah['page'] ?? 1;
-            return _buildSurahCard(p, surahNum, pageNum, currentLocale);
-          },
-        );
-      },
-    );
-  }
-}
-
-// ==========================================
-// 3. شاشة المرجعيات (BookmarksScreen)
-// ==========================================
-class BookmarksScreen extends StatefulWidget {
-  const BookmarksScreen({super.key});
-
-  @override
-  State<BookmarksScreen> createState() => _BookmarksScreenState();
-}
-
-class _BookmarksScreenState extends State<BookmarksScreen> {
-  String _theme = 'classic';
-
-  @override
-  void initState() {
-    super.initState();
-    _initTheme();
-  }
-
-  Future<void> _initTheme() async {
-    final String theme = await qLoadTheme();
-    if (mounted) setState(() => _theme = theme);
-  }
-
-  Future<List<int>> _getBookmarksList() async {
-    final prefs = await SharedPreferences.getInstance();
-    List<String> bookmarksStr = prefs.getStringList('saved_bookmarks_list') ?? [];
-    List<int> bookmarks = _parseValidBookmarkPages(bookmarksStr);
-    bookmarks.sort();
-    return bookmarks;
-  }
-
-  Future<void> _removeBookmark(int pageNum) async {
-    final prefs = await SharedPreferences.getInstance();
-    List<String> bookmarksStr = prefs.getStringList('saved_bookmarks_list') ?? [];
-    List<int> bookmarks = _parseValidBookmarkPages(bookmarksStr);
-
-    bookmarks.remove(pageNum);
-    List<String> updatedStr = bookmarks.map((e) => e.toString()).toList();
-    await prefs.setStringList('saved_bookmarks_list', updatedStr);
-
-    setState(() {});
-  }
-
-  Widget _buildEmptyState(QPalette p, Map<String, String> t) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            qMedallion(p, icon: Icons.bookmark_border_rounded, size: 84),
-            const SizedBox(height: 22),
-            Text(
-              "وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ (55)",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 18,
-                height: 1.9,
-                color: p.text,
-                fontWeight: FontWeight.bold,
-                fontFamily: 'ScheherazadeBold',
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              t['bm_empty']!,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontFamily: 'KSARegularBold', fontSize: 12.5, color: p.muted, height: 1.6),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBookmarkCard(QPalette p, int savedPage, String lang, Map<String, String> t) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => QuranPageScreen(startPage: savedPage)),
-            );
-          },
-          child: Ink(
-            decoration: qCardDecoration(p),
-            padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-            child: Row(
-              children: [
-                qMedallion(p, icon: Icons.bookmark_rounded, size: 50),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        t['bm_title']!.replaceAll('{p}', qDigits(savedPage, lang)),
-                        style: TextStyle(fontFamily: 'KSARegularBold', fontWeight: FontWeight.bold, fontSize: 16, color: p.text),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        t['bm_sub']!,
-                        style: TextStyle(fontFamily: 'KSARegularBold', fontSize: 11.5, color: p.muted),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFD64545)),
-                  onPressed: () => _removeBookmark(savedPage),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final String currentLocale = Localizations.localeOf(context).languageCode;
-    final Map<String, String> t = qTr(currentLocale);
-    final QPalette p = QPalette.of(_theme);
-
-    return FutureBuilder<List<int>>(
-      future: _getBookmarksList(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return Center(child: CircularProgressIndicator(color: p.gold));
-        }
-
-        final List<int> bookmarks = snapshot.data ?? [];
-
-        if (bookmarks.isEmpty) {
-          return _buildEmptyState(p, t);
-        }
-
-        return ListView.builder(
-          physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-          cacheExtent: 1200,
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 50),
-          itemCount: bookmarks.length,
-          itemBuilder: (context, index) => _buildBookmarkCard(p, bookmarks[index], currentLocale, t),
-        );
-      },
-    );
-  }
-}
-// ==========================================
-// 4. شاشة عرض صفحة المصحف (QuranPageScreen)
-// ==========================================
 class QuranPageScreen extends StatefulWidget {
   final int startPage;
   const QuranPageScreen({super.key, required this.startPage});
@@ -683,7 +120,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
   @override
   void initState() {
     super.initState();
-    _currentPage = (widget.startPage >= 1 && widget.startPage <= _quranTotalPages)
+    _currentPage = (widget.startPage >= 1 && widget.startPage <= quranTotalPages)
         ? widget.startPage
         : 1;
     _pageController = PageController(initialPage: _currentPage - 1);
@@ -757,7 +194,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
   }
 
   void _jumpToValidPage(int pageNum) {
-    if (pageNum < 1 || pageNum > _quranTotalPages) return;
+    if (pageNum < 1 || pageNum > quranTotalPages) return;
     if (!_pageController.hasClients) return;
     _pageController.jumpToPage(pageNum - 1);
   }
@@ -767,13 +204,13 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
     if (!mounted) return;
     List<String> stringList = prefs.getStringList('saved_bookmarks_list') ?? [];
     setState(() {
-      _savedBookmarks = _parseValidBookmarkPages(stringList);
+      _savedBookmarks = parseValidBookmarkPages(stringList);
       _isCurrentPageBookmarked = _savedBookmarks.contains(_currentPage);
     });
   }
 
   Future<void> _toggleBookmark(int pageNum) async {
-    if (pageNum < 1 || pageNum > _quranTotalPages) return;
+    if (pageNum < 1 || pageNum > quranTotalPages) return;
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
@@ -1491,7 +928,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
                     // 🌟 حلقة ذهبية متدرجة بنفس نمط بطاقات الأجزاء
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(17),
-                      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: _kGoldRing),
+                      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: kGoldRing),
                       boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 4))],
                     ),
                     child: DecoratedBox(
@@ -1500,7 +937,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: _surahPlaqueColorsFor(_currentTheme), // نفس لوحة ترويسة السورة
+                            colors: surahPlaqueColorsFor(_currentTheme), // نفس لوحة ترويسة السورة
                           ),
                         ),
                         child: Builder(
@@ -2146,14 +1583,14 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
             child: Padding(
               padding: EdgeInsets.all(usePaintedFrame ? 3.0 : 5.0),
               child: usePaintedFrame
-                  ? CustomPaint(painter: _PageFramePainter(theme: _currentTheme, bookOnRight: pageNum.isOdd))
+                  ? CustomPaint(painter: PageFramePainter(theme: _currentTheme, bookOnRight: pageNum.isOdd))
                   : Image.asset(frameAsset, fit: BoxFit.fill),
             ),
           ),
           Positioned.fill(
             child: Padding(
               padding: pagePadding,
-              child: _QuranPageBody(
+              child: QuranPageBody(
                 pageController: _pageController,
                 isHorizontal: _isHorizontalScroll,
                 children: pageElements,
@@ -2171,7 +1608,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
               // الثيمات الداكنة والأخضر والملوّن صفحاتها داكنة (نصها أبيض)، فتأخذ الكتاب الذهبي والرقم الأبيض
               accent: _currentTheme != 'classic' ? const Color(0xFFFFD700) : const Color(0xFF817522),
               numberColor: _currentTheme != 'classic' ? Colors.white : const Color(0xFF3E2723),
-              backdrop: usePaintedFrame ? _pagePanelColorsFor(_currentTheme).last : null, // يقطع خط الإطار خلف الكتاب
+              backdrop: usePaintedFrame ? pagePanelColorsFor(_currentTheme).last : null, // يقطع خط الإطار خلف الكتاب
             ),
           ),
         ],
@@ -2192,7 +1629,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
       width: _pageBookWidth,
       height: _pageBookHeight,
       child: CustomPaint(
-        painter: _OpenBookPainter(color: accent, shadeRight: shadeRight, backdrop: backdrop),
+        painter: OpenBookPainter(color: accent, shadeRight: shadeRight, backdrop: backdrop),
         // الرقم في وسط الصفحة المظلَّلة لوضوح التباين
         child: Align(
           alignment: Alignment(shadeRight ? 0.5 : -0.5, 0.0),
@@ -2502,7 +1939,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
 
   // 🌟 ترويسة السورة المرسومة: حلقة ذهبية، لوحة بتدرج الثيم، واسم السورة بين زخرفتين
   Widget _buildPaintedSurahHeader(String displayName, bool isArabic) {
-    final List<Color> panel = _surahPlaqueColorsFor(_currentTheme);
+    final List<Color> panel = surahPlaqueColorsFor(_currentTheme);
     final bool darkish = _currentTheme != 'classic';
     final Color nameColor = darkish ? const Color(0xFFFFD700) : const Color(0xFF5D4037);
 
@@ -2535,7 +1972,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
       padding: const EdgeInsets.all(2.2),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: _kGoldRing),
+        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: kGoldRing),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.22), blurRadius: 6, offset: const Offset(0, 2))],
       ),
       child: Container(
@@ -3189,7 +2626,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
     return out;
   }();
 
-  final Map<int, _HizbPageInfo> _hizbPageCache = {};
+  final Map<int, HizbPageInfo> _hizbPageCache = {};
 
   // 🌟 الشريط يظهر لثوانٍ عند فتح صفحة فيها علامة حزب/ربع/نصف/ثلاثة أرباع ثم يختفي
   bool _hizbBarVisible = false;
@@ -3205,7 +2642,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
   void _triggerHizbBar() {
     _hizbBarTimer?.cancel();
     if (!mounted) return;
-    final _HizbPageInfo? info = _hizbInfoForPage(_currentPage);
+    final HizbPageInfo? info = _hizbInfoForPage(_currentPage);
     if (info == null || info.marks.isEmpty) {
       if (_hizbBarVisible) setState(() => _hizbBarVisible = false);
       return;
@@ -3222,8 +2659,8 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
   // يظهر الشريط أو يختفي (يمكن ربطه بإعداد لاحقاً)
   static const bool _showHizbBar = true;
 
-  _HizbPageInfo? _hizbInfoForPage(int page) {
-    final _HizbPageInfo? cached = _hizbPageCache[page];
+  HizbPageInfo? _hizbInfoForPage(int page) {
+    final HizbPageInfo? cached = _hizbPageCache[page];
     if (cached != null) return cached;
 
     final List<Map<String, dynamic>>? verses = _pagesMap[page];
@@ -3257,7 +2694,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
         if (_rubStartAyahIds[i] >= firstId && _rubStartAyahIds[i] <= lastId) i,
     ];
 
-    final _HizbPageInfo info = _HizbPageInfo(hizb: k ~/ 4 + 1, segment: k % 4, marks: marks);
+    final HizbPageInfo info = HizbPageInfo(hizb: k ~/ 4 + 1, segment: k % 4, marks: marks);
     _hizbPageCache[page] = info;
     return info;
   }
@@ -3504,255 +2941,3 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
 // ==========================================
 // جسم صفحة المصحف: تمرير داخلي ذكي لا يعطّل تمرير الصفحات
 // ==========================================
-class _QuranPageBody extends StatefulWidget {
-  final List<Widget> children;
-  final PageController pageController;
-  final bool isHorizontal;
-
-  const _QuranPageBody({
-    required this.children,
-    required this.pageController,
-    required this.isHorizontal,
-  });
-
-  @override
-  State<_QuranPageBody> createState() => _QuranPageBodyState();
-}
-
-class _QuranPageBodyState extends State<_QuranPageBody> {
-  final ScrollController _controller = ScrollController();
-  bool _canScroll = true;
-  bool _chained = false;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  // هل محتوى الصفحة أطول من الشاشة؟ (يحدث مع الخطوط الكبيرة)
-  void _measure() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_controller.hasClients) return;
-      final can = _controller.position.maxScrollExtent > 0.5;
-      if (can != _canScroll) setState(() => _canScroll = can);
-    });
-  }
-
-  // عند الوصول لحافة النص نمرّر السحب إلى PageView ليتحرك للصفحة التالية/السابقة
-  bool _onScroll(ScrollNotification n) {
-    if (widget.isHorizontal) return false;
-    final pc = widget.pageController;
-    if (!pc.hasClients) return false;
-
-    if (n is OverscrollNotification && n.dragDetails != null) {
-      final pos = pc.position;
-      pos.jumpTo((pos.pixels + n.overscroll).clamp(pos.minScrollExtent, pos.maxScrollExtent));
-      _chained = true;
-    } else if (n is ScrollEndNotification && _chained) {
-      _chained = false;
-      final page = pc.page ?? 0.0;
-      final v = n.dragDetails?.primaryVelocity ?? 0.0;
-      final int target = v < -300 ? page.ceil() : (v > 300 ? page.floor() : page.round());
-      pc.animateToPage(
-        target.clamp(0, 603),
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
-      );
-    }
-    return false;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    _measure();
-
-    final ScrollPhysics physics = widget.isHorizontal
-        ? const BouncingScrollPhysics()
-        : (_canScroll ? const ClampingScrollPhysics() : const NeverScrollableScrollPhysics());
-
-    return NotificationListener<ScrollNotification>(
-      onNotification: _onScroll,
-      child: ListView(
-        controller: _controller,
-        physics: physics,
-        children: widget.children,
-      ),
-    );
-  }
-}
-
-
-// معلومات الحزب لصفحة من المصحف
-class _HizbPageInfo {
-  final int hizb;       // رقم الحزب الذي تبدأ به الصفحة (1..60)
-  final int segment;    // الربع الحالي داخل الحزب (0..3)
-  final List<int> marks; // فهارس علامات الأرباع الواقعة داخل الصفحة (0..239)
-
-  const _HizbPageInfo({required this.hizb, required this.segment, required this.marks});
-}
-
-// رسم كتاب مفتوح: صفحتان بحافة علوية منحنية وانخفاض خفيف عند المنتصف، مع سماكة الأوراق أسفله.
-// نصف الكتاب (الأيمن أو الأيسر) مظلَّل ليدل على جهة الصفحة الحالية.
-class _OpenBookPainter extends CustomPainter {
-  final Color color;
-  final bool shadeRight;
-  final Color? backdrop; // لون خلفية الصفحة لقطع خط الإطار خلف الكتاب
-  const _OpenBookPainter({required this.color, required this.shadeRight, this.backdrop});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double w = size.width;
-    final double h = size.height;
-    final double cx = w / 2;
-
-    final Path leftPage = Path()
-      ..moveTo(cx, h * 0.24)
-      ..quadraticBezierTo(w * 0.30, -h * 0.02, w * 0.03, h * 0.10)
-      ..lineTo(w * 0.03, h * 0.78)
-      ..quadraticBezierTo(w * 0.30, h * 0.64, cx, h * 0.88)
-      ..close();
-    final Path rightPage = Path()
-      ..moveTo(cx, h * 0.24)
-      ..quadraticBezierTo(w * 0.70, -h * 0.02, w * 0.97, h * 0.10)
-      ..lineTo(w * 0.97, h * 0.78)
-      ..quadraticBezierTo(w * 0.70, h * 0.64, cx, h * 0.88)
-      ..close();
-
-    if (backdrop != null) {
-      final Paint back = Paint()..color = backdrop!;
-      canvas.drawPath(leftPage, back);
-      canvas.drawPath(rightPage, back);
-    }
-
-    // الصفحة الحالية مظلَّلة بقوة، والأخرى بشفافية خفيفة جداً
-    final Paint shaded = Paint()..color = color.withValues(alpha: 0.38);
-    final Paint light = Paint()..color = color.withValues(alpha: 0.07);
-    canvas.drawPath(leftPage, shadeRight ? light : shaded);
-    canvas.drawPath(rightPage, shadeRight ? shaded : light);
-
-    // سماكة الأوراق: خط ثانٍ أسفل الحافة السفلية
-    final Path thickness = Path()
-      ..moveTo(w * 0.03, h * 0.90)
-      ..quadraticBezierTo(w * 0.30, h * 0.76, cx, h * 1.0)
-      ..quadraticBezierTo(w * 0.70, h * 0.76, w * 0.97, h * 0.90);
-    canvas.drawPath(
-      thickness,
-      Paint()
-        ..color = color.withValues(alpha: 0.55)
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = 1.2,
-    );
-
-    final Paint outline = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeJoin = StrokeJoin.round
-      ..strokeWidth = 1.4;
-    canvas.drawPath(leftPage, outline);
-    canvas.drawPath(rightPage, outline);
-  }
-
-  @override
-  bool shouldRepaint(covariant _OpenBookPainter old) => old.color != color || old.shadeRight != shadeRight || old.backdrop != backdrop;
-}
-
-// ==========================================
-// 🌟 إطار الصفحة الذهبي المرسوم (ألوان الذهب نفسها المستخدمة في بطاقات الأجزاء)
-// ==========================================
-const List<Color> _kGoldRing = [Color(0xFFFFE08A), Color(0xFFD4AF37), Color(0xFF8B6508), Color(0xFFF4D77B), Color(0xFFD4AF37)];
-
-// ألوان لوحة الشريط العلوي وترويسة السورة لكل ثيم: [أعلى، أسفل]
-List<Color> _surahPlaqueColorsFor(String theme) {
-  switch (theme) {
-    case 'dark':
-      return const [Color(0xFF2E2E2E), Color(0xFF1A1A1A)];
-    case 'green':
-      return const [Color(0xFF1F4D2C), Color(0xFF123019)];
-    case 'colorful':
-      return const [Color(0xFF1E293B), Color(0xFF0F172A)];
-    default:
-      return const [Color(0xFFFFFDF8), Color(0xFFF1E6CC)];
-  }
-}
-
-// ألوان خلفية لوحة الصفحة لكل ثيم: [أعلى، أسفل]
-List<Color> _pagePanelColorsFor(String theme) {
-  switch (theme) {
-    case 'dark':
-      return const [Color(0xFF1C1C1C), Color(0xFF151515)];
-    case 'green':
-      return const [Color(0xFF173A22), Color(0xFF0F2A18)];
-    case 'colorful':
-      return const [Color(0xFF172033), Color(0xFF0F172A)];
-    default:
-      return const [Color(0xFFFFFDF7), Color(0xFFF6EDD9)];
-  }
-}
-
-class _PageFramePainter extends CustomPainter {
-  final String theme;
-  final bool bookOnRight; // الكتاب يشغل أحد الركنين السفليين، فلا نرسم زخرفة هناك
-  const _PageFramePainter({required this.theme, required this.bookOnRight});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Rect rect = Offset.zero & size;
-    final bool darkish = theme != 'classic';
-    final List<Color> panel = _pagePanelColorsFor(theme);
-
-    // لوحة الصفحة
-    final RRect outer = RRect.fromRectAndRadius(rect.deflate(1.4), const Radius.circular(14));
-    canvas.drawRRect(
-      outer,
-      Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: panel).createShader(rect),
-    );
-
-    // الحلقة الذهبية الخارجية
-    canvas.drawRRect(
-      outer,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.6
-        ..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: _kGoldRing).createShader(rect),
-    );
-
-    // الخط الداخلي الرفيع
-    final RRect inner = RRect.fromRectAndRadius(rect.deflate(4.4), const Radius.circular(7));
-    canvas.drawRRect(
-      inner,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.9
-        ..color = const Color(0xFFD4AF37).withValues(alpha: darkish ? 0.85 : 0.7),
-    );
-
-    // معينات ذهبية في الأركان (منتصف قوس الخط الداخلي)
-    final double d = 4.4 + 7 * (1 - 0.7071);
-    final List<Offset> corners = [
-      Offset(d, d),
-      Offset(size.width - d, d),
-      if (bookOnRight) Offset(d, size.height - d) else Offset(size.width - d, size.height - d),
-    ];
-    for (final Offset c in corners) {
-      final Path diamond = Path()
-        ..moveTo(c.dx, c.dy - 4)
-        ..lineTo(c.dx + 4, c.dy)
-        ..lineTo(c.dx, c.dy + 4)
-        ..lineTo(c.dx - 4, c.dy)
-        ..close();
-      canvas.drawPath(diamond, Paint()..color = const Color(0xFFD4AF37));
-      canvas.drawPath(
-        diamond,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 0.7
-          ..color = const Color(0xFF8B6508),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _PageFramePainter old) => old.theme != theme || old.bookOnRight != bookOnRight;
-}

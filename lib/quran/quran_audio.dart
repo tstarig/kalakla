@@ -416,26 +416,45 @@ Future<void> showQuranAudioSettings(
                       ),
                     ),
                     header(ar ? 'تكرار كل آية' : 'Repeat each ayah'),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                    // خيارات التكرار: صف واحد بست بلاطات متساوية العرض
+                    Row(
                       children: [
-                        for (final int n in kQuranRepeatOptions)
-                          ChoiceChip(
-                            label: Text(
-                              '$n x',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: audio.repeat == n ? const Color(0xFF3E2A12) : fg,
+                        for (int i = 0; i < kQuranRepeatOptions.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 6),
+                          Expanded(
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(12),
+                              onTap: () async {
+                                await audio.setRepeat(kQuranRepeatOptions[i]);
+                                setSheet(() {});
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 180),
+                                height: 44,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  gradient: audio.repeat == kQuranRepeatOptions[i]
+                                      ? const LinearGradient(colors: [Color(0xFFFFE082), Color(0xFFC5953B)])
+                                      : null,
+                                  border: Border.all(
+                                    color: gold.withValues(alpha: audio.repeat == kQuranRepeatOptions[i] ? 1.0 : 0.5),
+                                    width: 1.3,
+                                  ),
+                                ),
+                                child: Text(
+                                  '${kQuranRepeatOptions[i]}',
+                                  style: TextStyle(
+                                    fontFamily: 'KSARegularBold',
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: audio.repeat == kQuranRepeatOptions[i] ? const Color(0xFF3E2A12) : fg,
+                                  ),
+                                ),
                               ),
                             ),
-                            selected: audio.repeat == n,
-                            selectedColor: gold,
-                            onSelected: (_) async {
-                              await audio.setRepeat(n);
-                              setSheet(() {});
-                            },
                           ),
+                        ],
                       ],
                     ),
                     const SizedBox(height: 6),

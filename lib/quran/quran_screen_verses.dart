@@ -28,7 +28,7 @@ extension _QuranPageVerses on _QuranPageScreenState {
       final bool isLastPageOfMushaf = (pageNum >= 604);
       pageElements.add(_buildVersesBlock(currentSurahVerses, isSurahEnd: nextPageStartsSurah || isLastPageOfMushaf));
     }
-    pageElements.add(const SizedBox(height: 50));
+    pageElements.add(SizedBox(height: _QuranPageScreenState._pageBookBottom + _QuranPageScreenState._pageBookHeight - 12)); // مساحة لرقم الصفحة
     final bool isSpecialPage = (pageNum == 1 || pageNum == 2);
     final String frameAsset = isSpecialPage ? 'assets/images/28.png' : 'assets/images/29.png';
     // 🌟 الصفحات العادية بإطار ذهبي مرسوم؛ صفحتا 1 و2 تبقيان بإطارهما المزخرف الأصلي
@@ -379,80 +379,34 @@ extension _QuranPageVerses on _QuranPageScreenState {
 
   // 🌟 ترويسة السورة المرسومة: حلقة ذهبية، لوحة بتدرج الثيم، واسم السورة بين زخرفتين
   Widget _buildPaintedSurahHeader(String displayName, bool isArabic) {
-    final List<Color> panel = surahPlaqueColorsFor(_currentTheme);
     final bool darkish = _currentTheme != 'classic';
-    final Color nameColor = darkish ? const Color(0xFFFFD700) : const Color(0xFF5D4037);
+    final Color nameColor = darkish ? const Color(0xFFFFD700) : const Color(0xFF3E2418);
+    const double barHeight = 62;
 
-    Widget fadeLine(bool fromRight) => Expanded(
-      child: Container(
-        height: 1.3,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: fromRight ? Alignment.centerRight : Alignment.centerLeft,
-            end: fromRight ? Alignment.centerLeft : Alignment.centerRight,
-            colors: [const Color(0xFFD4AF37).withValues(alpha: 0.0), const Color(0xFFD4AF37)],
-          ),
-        ),
-      ),
-    );
-    Widget diamond() => Transform.rotate(
-      angle: math.pi / 4,
-      child: Container(
-        width: 7,
-        height: 7,
-        decoration: BoxDecoration(
-          color: const Color(0xFFD4AF37),
-          border: Border.all(color: const Color(0xFF8B6508), width: 0.7),
-        ),
-      ),
-    );
-
+    // نفس إطار الشريط العلوي، واسم السورة في الوسط
     return Container(
       margin: const EdgeInsets.only(top: 4.0, bottom: 2.0, left: 10.0, right: 10.0),
-      padding: const EdgeInsets.all(2.2),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: kGoldRing),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.22), blurRadius: 6, offset: const Offset(0, 2))],
-      ),
-      child: Container(
-        height: 54,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: panel),
-        ),
-        child: Row(
-          children: [
-            fadeLine(true),
-            const SizedBox(width: 8),
-            diamond(),
-            const SizedBox(width: 10),
-            Flexible(
-              flex: 0,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 220),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    displayName,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: isArabic ? 'SurahNameV2' : 'ScheherazadeBold',
-                      fontSize: isArabic ? 40 : 18,
-                      height: 1.2,
-                      color: nameColor,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+      height: barHeight,
+      child: CustomPaint(
+        painter: SurahBarPainter(theme: _currentTheme),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 26, vertical: kSurahBarFlourishPad),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                displayName,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: isArabic ? 'SurahNameV2' : 'ScheherazadeBold',
+                  fontSize: isArabic ? 36 : 18,
+                  height: 1.2,
+                  color: nameColor,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ),
-            const SizedBox(width: 10),
-            diamond(),
-            const SizedBox(width: 8),
-            fadeLine(false),
-          ],
+          ),
         ),
       ),
     );

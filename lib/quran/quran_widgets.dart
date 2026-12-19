@@ -384,3 +384,172 @@ class PageFramePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant PageFramePainter old) => old.theme != theme || old.bookOnRight != bookOnRight;
 }
+
+// ===========================================================================
+// شريط اسم السورة العلوي: لوحة بنهايتين مدببتين (قوس إسلامي) وحلقة ذهبية بلون الثيم
+// ===========================================================================
+
+// ===========================================================================
+// إطار اسم السورة: لوحة ذهبية معدنية بحافة سميكة وزخرفة متناظرة أعلاها وأسفلها
+// يُستخدم لشريط اسم السورة العلوي ولعنوان السورة داخل الصفحة، بألوان كل ثيم
+// الارتفاع الكلي = اللوحة + 8 بكسل فوقها و8 تحتها للزخرفة
+// ===========================================================================
+
+const double kSurahBarFlourishPad = 8;
+
+// خلفية اللوحة المعدنية (تدرج أفقي)
+List<Color> surahBarFillColorsFor(String theme) {
+  switch (theme) {
+    case 'dark':
+      return const [Color(0xFF26241F), Color(0xFF3A362B), Color(0xFF1C1B18)];
+    case 'green':
+      return const [Color(0xFF1B4A29), Color(0xFF2F7042), Color(0xFF123019)];
+    case 'colorful':
+      return const [Color(0xFF1B2740), Color(0xFF2C4066), Color(0xFF0F172A)];
+    default:
+      return const [Color(0xFFE8C766), Color(0xFFFFF3BC), Color(0xFFD8B04A), Color(0xFFFFF0AE), Color(0xFFCDA23A)];
+  }
+}
+
+// الحافة المعدنية (تدرج قطري)
+List<Color> surahBarRimColorsFor(String theme) {
+  switch (theme) {
+    case 'dark':
+      return const [Color(0xFF8A6D1F), Color(0xFFFFE9A0), Color(0xFFC9A227), Color(0xFFFFF1B8), Color(0xFFB8962E), Color(0xFFF6DC84), Color(0xFF8A6D1F)];
+    case 'green':
+      return const [Color(0xFF86702A), Color(0xFFF3E3A0), Color(0xFFC9A93B), Color(0xFFFFF3C0), Color(0xFFB89A32), Color(0xFFEBD88A), Color(0xFF86702A)];
+    case 'colorful':
+      return const [Color(0xFF0A7E96), Color(0xFFB5F7FF), Color(0xFF00C8E0), Color(0xFFE6FDFF), Color(0xFF00A8C2), Color(0xFF8CF1FF), Color(0xFF0A7E96)];
+    default:
+      return const [Color(0xFF7A5806), Color(0xFFF3D675), Color(0xFFB8860B), Color(0xFFFFF1B8), Color(0xFFA87B08), Color(0xFFE9C866), Color(0xFF7A5806)];
+  }
+}
+
+// الخط الداخلي الرفيع
+Color surahBarInnerColorFor(String theme) {
+  switch (theme) {
+    case 'dark':
+      return const Color(0xFFE0BC4E);
+    case 'green':
+      return const Color(0xFF9BD39E);
+    case 'colorful':
+      return const Color(0xFF5CF0FF);
+    default:
+      return const Color(0xFF6E4F06);
+  }
+}
+
+class SurahBarPainter extends CustomPainter {
+  final String theme;
+  const SurahBarPainter({required this.theme});
+
+  void _spiral(Canvas canvas, Offset c, double r0, double startAngle, double dir, double turns, double fade, Paint paint) {
+    final Path p = Path();
+    for (double t = 0; t <= turns * math.pi; t += 0.06) {
+      final double r = r0 * (1 - t / (fade * math.pi));
+      final double a = startAngle + dir * t;
+      final double x = c.dx + r * math.cos(a);
+      final double y = c.dy + r * math.sin(a);
+      if (t == 0) {
+        p.moveTo(x, y);
+      } else {
+        p.lineTo(x, y);
+      }
+    }
+    canvas.drawPath(p, paint);
+  }
+
+  void _leaf(Canvas canvas, double x, double y, double len, double wd, double ang, Paint fill) {
+    canvas.save();
+    canvas.translate(x, y);
+    canvas.rotate(ang);
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, 0)
+        ..quadraticBezierTo(len / 2, -wd, len, 0)
+        ..quadraticBezierTo(len / 2, wd, 0, 0),
+      fill,
+    );
+    canvas.restore();
+  }
+
+  // الزخرفة المتناظرة (نصفان متقابلان) فوق اللوحة؛ dirY = -1 تعكسها رأسياً للأسفل
+  void _flourish(Canvas canvas, double cx, double cy, double dirY, Shader shader) {
+    final Paint stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 2.0
+      ..shader = shader;
+    final Paint fill = Paint()..shader = shader;
+
+    canvas.save();
+    canvas.translate(cx, cy);
+    canvas.scale(1, dirY);
+    for (final double sx in const [1.0, -1.0]) {
+      canvas.save();
+      canvas.scale(sx, 1);
+      canvas.drawPath(Path()..moveTo(3, 0)..cubicTo(14, -1, 24, -3, 34, -2), stroke);
+      _spiral(canvas, const Offset(38, -6), 5.5, math.pi * 0.5, -1, 2.4, 3.2, stroke);
+      canvas.drawPath(Path()..moveTo(6, -1)..cubicTo(14, -9, 24, -10, 30, -8), stroke);
+      _leaf(canvas, 8, -1, 16, 3.4, -0.55, fill);
+      _leaf(canvas, 20, -2, 13, 2.8, -0.2, fill);
+      canvas.drawCircle(const Offset(46, -4.5), 1.5, fill);
+      canvas.restore();
+    }
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, -5)
+        ..lineTo(4, 0)
+        ..lineTo(0, 3)
+        ..lineTo(-4, 0)
+        ..close(),
+      fill,
+    );
+    canvas.restore();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double w = size.width;
+    final double h = size.height;
+    const double py = kSurahBarFlourishPad;
+    final double ph = h - 2 * py;
+    final Rect rect = Offset.zero & size;
+    final Shader rim = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: surahBarRimColorsFor(theme)).createShader(rect);
+
+    // اللوحة المعدنية
+    final RRect plate = RRect.fromLTRBR(1, py, w - 1, py + ph, const Radius.circular(9));
+    canvas.drawShadow(Path()..addRRect(plate), Colors.black, 4, true);
+    canvas.drawRRect(
+      plate,
+      Paint()..shader = LinearGradient(colors: surahBarFillColorsFor(theme)).createShader(Rect.fromLTWH(0, py, w, ph)),
+    );
+    // لمعة رأسية خفيفة
+    canvas.drawRRect(
+      plate,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x47FFFFFF), Color(0x00FFFFFF), Color(0x24000000)],
+        ).createShader(Rect.fromLTWH(0, py, w, ph)),
+    );
+    // الحافة السميكة
+    canvas.drawRRect(plate.deflate(1.0), Paint()..style = PaintingStyle.stroke..strokeWidth = 3.6..shader = rim);
+    // الخط الداخلي الرفيع
+    canvas.drawRRect(
+      plate.deflate(5.5),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0
+        ..color = surahBarInnerColorFor(theme).withValues(alpha: 0.8),
+    );
+
+    // الزخرفة أعلى اللوحة وأسفلها
+    _flourish(canvas, w / 2, py + 0.5, 1, rim);
+    _flourish(canvas, w / 2, py + ph - 0.5, -1, rim);
+  }
+
+  @override
+  bool shouldRepaint(covariant SurahBarPainter old) => old.theme != theme;
+}

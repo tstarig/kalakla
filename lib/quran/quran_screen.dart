@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -355,29 +354,16 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
           Scaffold(
             backgroundColor: Colors.transparent,
             appBar: _isFullScreen ? null : PreferredSize(
-              preferredSize: const Size.fromHeight(70),
+              preferredSize: const Size.fromHeight(84),
               child: AppBar(
                 automaticallyImplyLeading: false,
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 flexibleSpace: Container(
-                    margin: const EdgeInsets.fromLTRB(8, 25, 8, 0),
-                    padding: const EdgeInsets.all(2.5),
-                    // 🌟 حلقة ذهبية متدرجة بنفس نمط بطاقات الأجزاء
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(17),
-                      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: kGoldRing),
-                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 4))],
-                    ),
-                    child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14.5),
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: surahPlaqueColorsFor(_currentTheme), // نفس لوحة ترويسة السورة
-                          ),
-                        ),
+                    margin: const EdgeInsets.fromLTRB(8, 24, 8, 4),
+                    // 🌟 لوحة ذهبية معدنية بزخرفة متناظرة أعلاها وأسفلها بلون كل ثيم
+                    child: CustomPaint(
+                        painter: SurahBarPainter(theme: _currentTheme),
                         child: Builder(
                           builder: (context) {
                             final currentLocale = Localizations.localeOf(context).languageCode;
@@ -459,7 +445,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
                                 children: [
                                   // 1. قائمة الخيارات الجانبية (MenuAnchor)
                                   Positioned(
-                                    right: 8, top: 0, bottom: 0,
+                                    right: 6, top: 0, bottom: 0,
                                     child: Center(
                                       child: MenuAnchor(
                                         style: MenuStyle(
@@ -481,12 +467,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
                                               }
                                             },
                                             child: Container(
-                                              padding: const EdgeInsets.all(6),
-                                              decoration: BoxDecoration(
-                                                color: menuBgColor, // 🌟 استخدام المتغير هنا
-                                                borderRadius: BorderRadius.circular(8),
-                                                border: Border.all(color: const Color(0xFFD4AF37), width: 1.5), // حد ذهبي ليتناسق مع الحلقة
-                                              ),
+                                              padding: const EdgeInsets.all(6), // الأيقونة داخل الشمس الزخرفية
                                               child: Icon(
                                                 Icons.more_vert,
                                                 size: 20,
@@ -605,7 +586,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
 
                                   // 1.5 زر الرجوع للصفحة السابقة (على الجهة المقابلة لقائمة الخيارات)
                                   Positioned(
-                                    left: 8, top: 0, bottom: 0,
+                                    left: 6, top: 0, bottom: 0,
                                     child: Center(
                                       child: Opacity(
                                         opacity: _currentPage > 1 ? 1.0 : 0.35,
@@ -613,12 +594,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
                                           behavior: HitTestBehavior.opaque,
                                           onTap: _goToPreviousPage,
                                           child: Container(
-                                            padding: const EdgeInsets.all(6),
-                                            decoration: BoxDecoration(
-                                              color: menuBgColor,
-                                              borderRadius: BorderRadius.circular(8),
-                                              border: Border.all(color: const Color(0xFFD4AF37), width: 1.5),
-                                            ),
+                                            padding: const EdgeInsets.all(6), // الأيقونة داخل الشمس الزخرفية
                                             child: Icon(
                                               Icons.arrow_forward_ios_rounded, // في الاتجاه RTL يشير السهم لليمين = رجوع
                                               size: 20,
@@ -633,23 +609,26 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
                                   // 2. استخدام الدوال والمتغيرات المعلقة (رقم الجزء، اسم السورة، رقم الصفحة)
                                   Positioned.fill(
                                     child: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                                      padding: EdgeInsets.zero,
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
+                                          const SizedBox(width: 42),
                                           Padding(
-                                            padding: const EdgeInsets.only(right: 40.0),
+                                            padding: const EdgeInsets.only(right: 2.0),
                                             child: Text(
                                               "${jp['juz']}   ${_getJuzNumber(_currentPage)}", // 🌟 استخدام دالة _getJuzNumber
                                               style: TextStyle(
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w900,
-                                                color: isClassic ? const Color(0xFF5D4037) : Colors.white,
+                                                color: isClassic ? const Color(0xFF3E2418) : Colors.white,
                                                 fontFamily: _uiFont,
                                               ),
                                             ),
                                           ),
-                                          Expanded(
+                                          const Expanded(child: SizedBox.shrink()),
+                                          SizedBox(
+                                            width: 150,
                                             child: Center(
                                               child: FittedBox(
                                                 fit: BoxFit.scaleDown,
@@ -659,7 +638,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
                                                   child: ShaderMask(
                                                     shaderCallback: (bounds) => LinearGradient(
                                                       colors: isClassic
-                                                          ? const [Color(0xFFB8860B), Color(0xFF8B6508), Color(0xFF5D4037)] // ذهب غامق يظهر على اللوحة العاجية
+                                                          ? const [Color(0xFF5A3A28), Color(0xFF3E2418), Color(0xFF2E1A16)] // بني غامق يظهر على الذهب المعدني
                                                           : const [Color(0xFFFFD700), Color(0xFFC5953B), Color(0xFF8B6508)],
                                                       begin: Alignment.topCenter,
                                                       end: Alignment.bottomCenter,
@@ -680,18 +659,20 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
                                               ),
                                             ),
                                           ),
+                                          const Expanded(child: SizedBox.shrink()),
                                           Padding(
-                                            padding: const EdgeInsets.only(left: 40.0), // مساحة لزر الرجوع
+                                            padding: const EdgeInsets.only(left: 2.0),
                                             child: Text(
                                               "${jp['page']}   $_currentPage", // 🌟 استخدام متغير jp
                                               style: TextStyle(
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w900,
-                                                color: isClassic ? const Color(0xFF5D4037) : Colors.white,
+                                                color: isClassic ? const Color(0xFF3E2418) : Colors.white,
                                                 fontFamily: _uiFont,
                                               ),
                                             ),
                                           ),
+                                          const SizedBox(width: 42),
                                         ],
                                       ),
                                     ),
@@ -773,7 +754,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
   }
 
   // مقاسات وموضع كتاب رقم الصفحة (عدّلها لتناسب الإطار)
-  static const double _pageBookBottom = 12;
+  static const double _pageBookBottom = 28;
   static const double _pageBookSideGap = 14;
   static const double _pageBookWidth = 66;
   static const double _pageBookHeight = 44;

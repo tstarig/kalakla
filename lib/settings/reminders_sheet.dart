@@ -21,6 +21,11 @@ const Map<String, Map<String, String>> _remDict = {
     'verse': 'آية اليوم',
     'verse_sub': 'إشعار يومي في الوقت الذي تختاره',
     'verse_time': 'وقت الإشعار',
+    'mulk': 'سورة الملك كل ليلة',
+    'mulk_sub': 'تذكير يومي قبل النوم',
+    'kahf': 'سورة الكهف كل جمعة',
+    'kahf_sub': 'تذكير أسبوعي يوم الجمعة',
+    'wird_time': 'وقت التذكير',
     'hijri': 'تصحيح التاريخ الهجري',
     'hijri_sub': 'إن خالفت رؤية بلدك ما يظهر في التطبيق',
     'day': 'يوم',
@@ -38,6 +43,11 @@ const Map<String, Map<String, String>> _remDict = {
     'verse': 'Verse of the day',
     'verse_sub': 'Daily notification at your chosen time',
     'verse_time': 'Notification time',
+    'mulk': 'Surah Al-Mulk every night',
+    'mulk_sub': 'Daily reminder before sleep',
+    'kahf': 'Surah Al-Kahf every Friday',
+    'kahf_sub': 'Weekly reminder on Friday',
+    'wird_time': 'Reminder time',
     'hijri': 'Hijri date correction',
     'hijri_sub': 'If your country\'s moon sighting differs',
     'day': 'day',
@@ -55,6 +65,11 @@ const Map<String, Map<String, String>> _remDict = {
     'verse': 'Verset du jour',
     'verse_sub': 'Notification quotidienne à l\'heure choisie',
     'verse_time': 'Heure de la notification',
+    'mulk': 'Sourate Al-Mulk chaque nuit',
+    'mulk_sub': 'Rappel quotidien avant le coucher',
+    'kahf': 'Sourate Al-Kahf chaque vendredi',
+    'kahf_sub': 'Rappel hebdomadaire le vendredi',
+    'wird_time': 'Heure du rappel',
     'hijri': 'Correction de la date hégirienne',
     'hijri_sub': 'Si l\'observation de la lune diffère dans votre pays',
     'day': 'jour',
@@ -72,6 +87,11 @@ const Map<String, Map<String, String>> _remDict = {
     'verse': 'आज की आयत',
     'verse_sub': 'आपके चुने समय पर रोज़ाना सूचना',
     'verse_time': 'सूचना का समय',
+    'mulk': 'हर रात सूरह अल-मुल्क',
+    'mulk_sub': 'सोने से पहले रोज़ाना याद-दिहानी',
+    'kahf': 'हर जुमे सूरह अल-कह्फ़',
+    'kahf_sub': 'जुमे के दिन साप्ताहिक याद-दिहानी',
+    'wird_time': 'याद-दिहानी का समय',
     'hijri': 'हिजरी तारीख़ सुधार',
     'hijri_sub': 'अगर आपके देश में चाँद की तारीख़ अलग हो',
     'day': 'दिन',
@@ -96,6 +116,16 @@ Future<void> showRemindersSheet(BuildContext context, {required String lang, req
   TimeOfDay verseTime = TimeOfDay(
     hour: prefs.getInt(NotificationService.kVerseHour) ?? 8,
     minute: prefs.getInt(NotificationService.kVerseMinute) ?? 0,
+  );
+  bool mulk = prefs.getBool(NotificationService.kMulkEnabled) ?? false;
+  TimeOfDay mulkTime = TimeOfDay(
+    hour: prefs.getInt(NotificationService.kMulkHour) ?? 22,
+    minute: prefs.getInt(NotificationService.kMulkMinute) ?? 0,
+  );
+  bool kahf = prefs.getBool(NotificationService.kKahfEnabled) ?? false;
+  TimeOfDay kahfTime = TimeOfDay(
+    hour: prefs.getInt(NotificationService.kKahfHour) ?? 8,
+    minute: prefs.getInt(NotificationService.kKahfMinute) ?? 0,
   );
   int hijri = prefs.getInt(NotificationService.kHijriAdjust) ?? 0;
 
@@ -292,6 +322,52 @@ Future<void> showRemindersSheet(BuildContext context, {required String lang, req
                       ],
                       const SizedBox(height: 12),
 
+                      // ---- سورة الملك ----
+                      switchRow(_r(lang, 'mulk'), _r(lang, 'mulk_sub'), mulk,
+                              (v) => toggle(NotificationService.kMulkEnabled, v, () => mulk = v)),
+                      if (mulk) ...[
+                        const SizedBox(height: 10),
+                        setPickerField(
+                          p,
+                          label: _r(lang, 'wird_time'),
+                          value: mulkTime.format(sheetContext),
+                          icon: Icons.schedule_rounded,
+                          onTap: () async {
+                            final TimeOfDay? picked =
+                            await showTimePicker(context: sheetContext, initialTime: mulkTime);
+                            if (picked == null) return;
+                            setSheet(() => mulkTime = picked);
+                            await prefs.setInt(NotificationService.kMulkHour, picked.hour);
+                            await prefs.setInt(NotificationService.kMulkMinute, picked.minute);
+                            await NotificationService.instance.scheduleMulk();
+                          },
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+
+                      // ---- سورة الكهف ----
+                      switchRow(_r(lang, 'kahf'), _r(lang, 'kahf_sub'), kahf,
+                              (v) => toggle(NotificationService.kKahfEnabled, v, () => kahf = v)),
+                      if (kahf) ...[
+                        const SizedBox(height: 10),
+                        setPickerField(
+                          p,
+                          label: _r(lang, 'wird_time'),
+                          value: kahfTime.format(sheetContext),
+                          icon: Icons.schedule_rounded,
+                          onTap: () async {
+                            final TimeOfDay? picked =
+                            await showTimePicker(context: sheetContext, initialTime: kahfTime);
+                            if (picked == null) return;
+                            setSheet(() => kahfTime = picked);
+                            await prefs.setInt(NotificationService.kKahfHour, picked.hour);
+                            await prefs.setInt(NotificationService.kKahfMinute, picked.minute);
+                            await NotificationService.instance.scheduleKahf();
+                          },
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+
                       // ---- تصحيح الهجري ----
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -343,7 +419,8 @@ Future<void> showRemindersSheet(BuildContext context, {required String lang, req
     },
   );
 
-  textCtrl.dispose();
+  // تأخير الإتلاف حتى تنتهي حركة إغلاق النافذة (وإلا قد يظهر خطأ controller used after being disposed)
+  Future<void>.delayed(const Duration(milliseconds: 600), textCtrl.dispose);
   // لضمان أخذ نص السحور الأخير، وتحديث ما يعرض التاريخ الهجري
   await NotificationService.instance.rescheduleAllReminders();
   await WidgetService.updateAll();

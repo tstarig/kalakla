@@ -49,6 +49,8 @@ const Map<String, Map<String, String>> kHelpStrings = {
     'help_q20_d': 'من الإعدادات ← التذكيرات فعّل منبّه السحور، وتذكير أذكار الصباح والمساء، وآية اليوم في الوقت الذي تختاره. ومن الإعدادات أيضاً أضف ويدجت الصلاة وويدجت الأذكار إلى شاشتك الرئيسية.',
     'help_q21_t': 'النسخ الاحتياطي والاستعادة',
     'help_q21_d': 'من الإعدادات ← النسخ الاحتياطي: شارك نسخة تحفظ مرجعياتك وإعداداتك وعدّاد السبحة وتقدّم الختمة والتحفيظ، أو انسخها للحافظة. وعلى الجهاز الجديد افتح الملف وانسخ محتواه كاملاً ثم اختر «استعادة من الحافظة». ولا تشمل النسخة التفاسير والتلاوات المحمّلة.',
+    'help_q22_t': 'سورة الملك وسورة الكهف',
+    'help_q22_d': 'من الإعدادات ← التذكيرات فعّل تذكير سورة الملك كل ليلة وسورة الكهف كل جمعة، واختر الوقت الذي يناسبك. وعند الضغط على الإشعار تُفتح السورة في المصحف مباشرة.',
   },
   'en': {
     'help_title': '📖 App Guide & Help',
@@ -94,6 +96,8 @@ const Map<String, Map<String, String>> kHelpStrings = {
     'help_q20_d': 'From Settings → Reminders, turn on the suhoor alarm, the morning and evening adhkar reminder, and the daily ayah at the time you choose. Also from Settings, add the prayer widget and the adhkar widget to your home screen.',
     'help_q21_t': 'Backup & Restore',
     'help_q21_d': 'From Settings → Backup, share a copy that saves your bookmarks, settings, sebha counter and khatma and memorization progress, or copy it to the clipboard. On a new device open the file, copy all its content, then choose “Restore from clipboard”. Downloaded tafsir and recitations are not included.',
+    'help_q22_t': 'Surah Al-Mulk & Surah Al-Kahf',
+    'help_q22_d': 'From Settings → Reminders, turn on the reminder for Surah Al-Mulk every night and Surah Al-Kahf every Friday, and choose the time you prefer. Tapping the notification opens the surah in the Mushaf.',
   },
   'fr': {
     'help_title': '📖 Guide & Aide',
@@ -139,6 +143,8 @@ const Map<String, Map<String, String>> kHelpStrings = {
     'help_q20_d': 'Dans Paramètres → Rappels, activez l’alarme du suhoor, le rappel des adhkar du matin et du soir, et le verset du jour à l’heure de votre choix. Depuis les paramètres, ajoutez aussi le widget de prière et le widget des adhkar à votre écran d’accueil.',
     'help_q21_t': 'Sauvegarde et restauration',
     'help_q21_d': 'Dans Réglages → Sauvegarde, partagez une copie qui conserve vos favoris, réglages, compteur de sebha et progression de la khatma et de la mémorisation, ou copiez-la dans le presse-papiers. Sur un nouvel appareil, ouvrez le fichier, copiez tout son contenu puis choisissez « Restaurer depuis le presse-papiers ». Les tafsirs et récitations téléchargés ne sont pas inclus.',
+    'help_q22_t': 'Sourate Al-Mulk et sourate Al-Kahf',
+    'help_q22_d': 'Dans Paramètres → Rappels, activez le rappel de la sourate Al-Mulk chaque nuit et de la sourate Al-Kahf chaque vendredi, et choisissez l’heure qui vous convient. Toucher la notification ouvre la sourate dans le Mushaf.',
   },
   'hi': {
     'help_title': '📖 सहायता मार्गदर्शिका',
@@ -184,6 +190,8 @@ const Map<String, Map<String, String>> kHelpStrings = {
     'help_q20_d': 'सेटिंग्स ← रिमाइंडर में सहरी अलार्म, सुबह-शाम के अज़कार का रिमाइंडर और आज की आयत अपने चुने हुए समय पर चालू करें। सेटिंग्स से ही नमाज़ विजेट और अज़कार विजेट अपनी होम स्क्रीन पर जोड़ें।',
     'help_q21_t': 'बैकअप और रिस्टोर',
     'help_q21_d': 'सेटिंग्स ← बैकअप में एक कॉपी शेयर करें जिसमें आपके बुकमार्क, सेटिंग्स, तस्बीह काउंटर और ख़त्मा व याद करने की प्रगति सहेजी जाती है, या उसे क्लिपबोर्ड में कॉपी करें। नए डिवाइस पर फ़ाइल खोलकर उसकी पूरी सामग्री कॉपी करें और «क्लिपबोर्ड से रिस्टोर करें» चुनें। डाउनलोड की गई तफ़सीर और तिलावत शामिल नहीं हैं।',
+    'help_q22_t': 'सूरह अल-मुल्क और सूरह अल-कह्फ़',
+    'help_q22_d': 'सेटिंग्स ← रिमाइंडर में हर रात सूरह अल-मुल्क और हर जुमे सूरह अल-कह्फ़ का रिमाइंडर चालू करें और अपना पसंदीदा समय चुनें। नोटिफ़िकेशन दबाने पर सूरह सीधे मुसहफ़ में खुल जाती है।',
   },
 };
 
@@ -203,6 +211,7 @@ void showHelpSheet(BuildContext context, {required String lang, required SetPale
     (Icons.calendar_month_rounded, const Color(0xFF00838F), t['help_q16_t']!, t['help_q16_d']!),
     (Icons.notifications_active_rounded, const Color(0xFF673AB7), t['help_q9_t']!, t['help_q9_d']!),
     (Icons.alarm_rounded, const Color(0xFFAD1457), t['help_q20_t']!, t['help_q20_d']!),
+    (Icons.menu_book_rounded, const Color(0xFF00695C), t['help_q22_t']!, t['help_q22_d']!),
     (Icons.backup_rounded, const Color(0xFF455A64), t['help_q21_t']!, t['help_q21_d']!),
     (Icons.auto_awesome_rounded, const Color(0xFF0097A7), t['help_q10_t']!, t['help_q10_d']!),
     (Icons.explore_rounded, const Color(0xFF8D6E63), t['help_q7_t']!, t['help_q7_d']!),

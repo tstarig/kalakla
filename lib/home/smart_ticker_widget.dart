@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:adhan/adhan.dart';
 import 'package:sensors_plus/sensors_plus.dart';
+import '../prayer/hijri_uq.dart' as uq;
+import '../prayer/imsakiyah_screen.dart';
 import '../prayer/qibla_screen.dart';
 import '../core/db_helper.dart';
 import '../core/notification_service.dart';
@@ -21,6 +23,7 @@ enum TickerType {
     qibla,
     general,
     kursy,
+    ramadan,
 }
 
 class TickerItem {
@@ -101,6 +104,16 @@ class _SmartTickerWidgetState extends State<SmartTickerWidget> with WidgetsBindi
     static const Duration _adhkarStartDelay = Duration.zero;
     static const Duration _adhanDuration = Duration(seconds: 204);
 
+    // 🌙 دعاء الإفطار وتذكير السحور: يظهران في رمضان فقط
+    // السحور: من 90 دقيقة قبل أذان الفجر حتى الأذان.
+    // الإفطار: من 30 دقيقة قبل أذان المغرب حتى 15 دقيقة بعده (وقت الأذان نفسه يعرض الأذان).
+    static const Duration _suhoorWindow = Duration(minutes: 90);
+    static const Duration _iftarWindowBefore = Duration(minutes: 30);
+    static const Duration _iftarWindowAfter = Duration(minutes: 15);
+
+    // للتجربة فقط: اجعلها true لتظهر الأدعية الآن بغض النظر عن رمضان والوقت، ثم أعدها false قبل النشر.
+    static const bool _debugAlwaysShowRamadanDuas = false;
+
     static const List<String> _englishSurahNames = [
         "Al-Fatihah", "Al-Baqarah", "Ali 'Imran", "An-Nisa'", "Al-Ma'idah", "Al-An'am", "Al-A'raf", "Al-Anfal", "At-Tawbah", "Yunus",
         "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim", "Al-Hijr", "An-Nahl", "Al-Isra", "Al-Kahf", "Maryam", "Taha",
@@ -147,6 +160,8 @@ class _SmartTickerWidgetState extends State<SmartTickerWidget> with WidgetsBindi
             'morningSub': 'أذكار الصباح',
             'eveningAdhkar': '🌙 أذكار المساء: أرح قلبك واختم يومك بالطاعات',
             'eveningSub': 'أذكار المساء',
+            'iftarDua': '🌙 دعاء الإفطار: ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ',
+            'suhoorDua': '🌙 تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً  ✨  وَبِالْأَسْحَارِ هُمْ يَسْتَغْفِرُونَ',
             'qiblaPrefix': '🧭 اتجاه القبلة في ',
             'qiblaSuffix': ' - انقر لعرض البوصلة بدقة',
             'general': '✨ ألا بذكر الله تطمئن القلوب ✨     🌿 سُبْحَانَ ٱللَّهِ 🌿     🤲 الْحَمْدُ لِلَّهِ 🤲     💫 لَا إِلَـٰهَ إِلَّا ٱللَّهُ 🌿',
@@ -168,6 +183,8 @@ class _SmartTickerWidgetState extends State<SmartTickerWidget> with WidgetsBindi
             'morningSub': 'Morning Adhkar',
             'eveningAdhkar': '🌙 Evening Adhkar: Rest your heart and end your day in obedience',
             'eveningSub': 'Evening Adhkar',
+            'iftarDua': '🌙 Iftar dua: ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ — The thirst is gone, the veins are moistened, and the reward is confirmed, if Allah wills',
+            'suhoorDua': '🌙 Suhoor: تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً — Take suhoor, for in suhoor there is blessing  ✨  وَبِالْأَسْحَارِ هُمْ يَسْتَغْفِرُونَ — and at dawn they seek forgiveness',
             'qiblaPrefix': '🧭 Qibla direction in ',
             'qiblaSuffix': ' - Tap to view compass accurately',
             'general': '✨ Verily, in the remembrance of Allah do hearts find rest ✨     🌿 Subhanallah 🌿     🤲 Alhamdulillah 🌿',
@@ -189,6 +206,8 @@ class _SmartTickerWidgetState extends State<SmartTickerWidget> with WidgetsBindi
             'morningSub': 'Adhkar du matin',
             'eveningAdhkar': '🌙 Adhkar du soir : Reposez votre cœur par l\'obéissance',
             'eveningSub': 'Adhkar du soir',
+            'iftarDua': '🌙 Invocation de la rupture du jeûne : ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ — La soif est partie, les veines sont humidifiées et la récompense est confirmée, si Allah le veut',
+            'suhoorDua': '🌙 Suhoor : تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً — Prenez le suhoor, car il y a une bénédiction dans le suhoor  ✨  وَبِالْأَسْحَارِ هُمْ يَسْتَغْفِرُونَ — et à l\'aube ils demandent pardon',
             'qiblaPrefix': '🧭 Direction de la Qibla à ',
             'qiblaSuffix': ' - Appuyez pour voir la boussole',
             'general': '✨ Certes, c\'est par le rappel d\'Allah que s\'apaisent les cœurs ✨',
@@ -210,6 +229,8 @@ class _SmartTickerWidgetState extends State<SmartTickerWidget> with WidgetsBindi
             'morningSub': 'सुबह के अज़कर',
             'eveningAdhkar': '🌙 शाम के अज़कर: दिल को आराम दें',
             'eveningSub': 'शाम के अज़कर',
+            'iftarDua': '🌙 इफ़्तार की दुआ: ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ — प्यास बुझ गई, नसें तर हो गईं और इन्शा अल्लाह सवाब पक्का हो गया',
+            'suhoorDua': '🌙 सहरी: تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً — सहरी खाओ, क्योंकि सहरी में बरकत है  ✨  وَبِالْأَسْحَارِ هُمْ يَسْتَغْفِرُونَ — और सुबह से पहले वे क्षमा माँगते हैं',
             'qiblaPrefix': '🧭 ',
             'qiblaSuffix': ' में क़िबला दिशा\nकंपास देखने के लिए टैप करें',
             'general': '✨ बेशक अल्लाह की याद से दिलों को सुकून मिलता है ✨',
@@ -232,6 +253,8 @@ class _SmartTickerWidgetState extends State<SmartTickerWidget> with WidgetsBindi
     DateTime? _ishaTime;
 
     bool _isAdhanTimeActive = false;
+    bool _isIftarDuaActive = false;
+    bool _isSuhoorDuaActive = false;
     int? _activeAdhanPrayerIndex;
     DateTime? _adhanStartedAt;
     int? _dismissedAdhanSlotMillis;
@@ -511,6 +534,29 @@ class _SmartTickerWidgetState extends State<SmartTickerWidget> with WidgetsBindi
         return !now.isBefore(start) && now.isBefore(start.add(_adhkarWindow));
     }
 
+    // هل اليوم الهجري الحالي في رمضان؟ (بنفس طريقة الشاشة الرئيسية مع تصحيح التاريخ الهجري)
+    bool _isRamadanToday(SharedPreferences prefs, DateTime now) {
+        if (_debugAlwaysShowRamadanDuas) return true;
+        final int adj = prefs.getInt(NotificationService.kHijriAdjust) ?? 0;
+        final DateTime today = DateTime(now.year, now.month, now.day).add(Duration(days: adj));
+        final hj = uq.HijriUq.fromGregorian(today);
+        return hj != null && hj.month == 9;
+    }
+
+    bool _isInIftarDuaWindow(DateTime now) {
+        if (_debugAlwaysShowRamadanDuas) return true;
+        final DateTime? m = _maghribTime;
+        if (m == null) return false;
+        return !now.isBefore(m.subtract(_iftarWindowBefore)) && now.isBefore(m.add(_iftarWindowAfter));
+    }
+
+    bool _isInSuhoorDuaWindow(DateTime now) {
+        if (_debugAlwaysShowRamadanDuas) return true;
+        final DateTime? f = _fajrTime;
+        if (f == null) return false;
+        return !now.isBefore(f.subtract(_suhoorWindow)) && now.isBefore(f);
+    }
+
     void _syncKursyText(Duration elapsed) {
         if (!mounted || !_isKursyPlaying || !_scrollController.hasClients) return;
         final double maxScroll = _scrollController.position.maxScrollExtent;
@@ -665,6 +711,8 @@ class _SmartTickerWidgetState extends State<SmartTickerWidget> with WidgetsBindi
             }
 
             final List<TickerItem> items = [];
+            _isIftarDuaActive = false;
+            _isSuhoorDuaActive = false;
 
             if (_isKursyPlaying) {
                 items.add(
@@ -739,6 +787,20 @@ class _SmartTickerWidgetState extends State<SmartTickerWidget> with WidgetsBindi
                             fontSize: 21,
                         ),
                     );
+                }
+
+                // 🌙 دعاء الإفطار وتذكير السحور (رمضان فقط)
+                if (_isRamadanToday(prefs, now)) {
+                    final bool darkTheme = (prefs.getString('app_theme') ?? 'classic') == 'dark';
+                    final Color duaColor = darkTheme ? const Color(0xFFFFD54F) : const Color(0xFF8A5A00);
+                    if (_isInIftarDuaWindow(now)) {
+                        _isIftarDuaActive = true;
+                        items.add(TickerItem(text: t['iftarDua']!, type: TickerType.ramadan, textColor: duaColor, fontSize: 19));
+                    }
+                    if (_isInSuhoorDuaWindow(now)) {
+                        _isSuhoorDuaActive = true;
+                        items.add(TickerItem(text: t['suhoorDua']!, type: TickerType.ramadan, textColor: duaColor, fontSize: 19));
+                    }
                 }
 
                 // أذكار الصباح: ثلاث ساعات من أذان الفجر
@@ -835,6 +897,10 @@ class _SmartTickerWidgetState extends State<SmartTickerWidget> with WidgetsBindi
             } else if (item.type == TickerType.qibla) {
                 navigatorKey.currentState?.push(
                     MaterialPageRoute(builder: (context) => const QiblaScreen()),
+                );
+            } else if (item.type == TickerType.ramadan) {
+                navigatorKey.currentState?.push(
+                    MaterialPageRoute(builder: (context) => const ImsakiyahScreen()),
                 );
             } else if (item.type == TickerType.general) {
                 navigatorKey.currentState?.push(
@@ -1011,6 +1077,10 @@ class _SmartTickerWidgetState extends State<SmartTickerWidget> with WidgetsBindi
                     dynamicContainerBg = const Color(0xFFFFEBEE); // خلفية الأذان
                 } else if (_isKursyPlaying) {
                     dynamicContainerBg = const Color(0xFFE8F5E9); // خلفية آية الكرسي
+                } else if (_isIftarDuaActive) {
+                    dynamicContainerBg = const Color(0xFFFFF3E0); // 🌙 خلفية دعاء الإفطار
+                } else if (_isSuhoorDuaActive) {
+                    dynamicContainerBg = const Color(0xFFEDE7F6); // 🌙 خلفية السحور
                 } else if (_isInAdhkarWindow(_fajrTime, now)) {
                     dynamicContainerBg = const Color(0xFFFFF8E1); // ☀️ خلفية أذكار الصباح
                 } else if (_isInAdhkarWindow(_maghribTime, now)) {

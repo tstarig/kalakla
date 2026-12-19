@@ -9,6 +9,7 @@ import '../home/daily_verse.dart';
 import '../azkar/azkar_screen.dart';
 import '../prayer/prayers_screen.dart';
 import '../quran/quran_screen.dart';
+import 'db_helper.dart';
 
 class NotificationService {
   NotificationService._();
@@ -235,6 +236,12 @@ class NotificationService {
       case 'daily_verse':
         nav.push(MaterialPageRoute(builder: (_) => const SurahIndexScreen()));
         break;
+      case 'wird_mulk':
+        _openSurahFromReminder(67);
+        break;
+      case 'wird_kahf':
+        _openSurahFromReminder(18);
+        break;
     }
   }
 
@@ -373,6 +380,8 @@ class NotificationService {
 
   Future<void> cancelAll() async {
     await _notifications.cancelAll();
+    // إيقاف الأذان لا يعني إيقاف التذكيرات (السحور والأذكار والأوراد...)
+    await rescheduleAllReminders();
   }
 
   Future<List<PendingNotificationRequest>> getPendingNotifications() {
@@ -388,6 +397,8 @@ class NotificationService {
   static const int _adhkarMorningBase = 600;   // 600..629
   static const int _adhkarEveningBase = 650;   // 650..679
   static const int _dailyVerseBase = 700;      // 700..729
+  static const int _mulkBase = 730;            // 730..759 (سورة الملك: ليلة لكل يوم)
+  static const int _kahfBase = 760;            // 760..769 (سورة الكهف: جمعات الشهر القادم)
   static const int _reminderDays = 30;
 
   // مفاتيح الإعدادات
@@ -399,6 +410,12 @@ class NotificationService {
   static const String kVerseHour = 'daily_verse_hour';
   static const String kVerseMinute = 'daily_verse_minute';
   static const String kHijriAdjust = 'hijri_adjustment_days';
+  static const String kMulkEnabled = 'wird_mulk_enabled';
+  static const String kMulkHour = 'wird_mulk_hour';
+  static const String kMulkMinute = 'wird_mulk_minute';
+  static const String kKahfEnabled = 'wird_kahf_enabled';
+  static const String kKahfHour = 'wird_kahf_hour';
+  static const String kKahfMinute = 'wird_kahf_minute';
 
   /// أوقات الصلاة ليوم معيّن من الموقع المحفوظ.
   Future<PrayerTimes> _timesFor(DateTime date) async {
@@ -527,11 +544,87 @@ class NotificationService {
     }
   }
 
+  // ---- سورة الملك كل ليلة ----
+  Future<void> scheduleMulk() async {
+    if (!_initialized) await initialize();
+    await _cancelRange(_mulkBase, _reminderDays);
+
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (!(prefs.getBool(kMulkEnabled) ?? false)) return;
+
+    final int hour = prefs.getInt(kMulkHour) ?? 22;
+    final int minute = prefs.getInt(kMulkMinute) ?? 0;
+    final AndroidScheduleMode mode = await _scheduleMode();
+    final DateTime today = DateTime.now();
+
+    for (int d = 0; d < _reminderDays; d++) {
+      final DateTime day = today.add(Duration(days: d));
+      await _scheduleAt(
+        id: _mulkBase + d,
+        title: 'ورد الليلة: سورة الملك 🌙',
+        body: 'كان النبي ﷺ لا ينام حتى يقرأ «الم تنزيل» و«تبارك الذي بيده الملك»',
+        when: DateTime(day.year, day.month, day.day, hour, minute),
+        payload: 'wird_mulk',
+        mode: mode,
+      );
+    }
+  }
+
+  // ---- سورة الكهف كل جمعة ----
+  Future<void> scheduleKahf() async {
+    if (!_initialized) await initialize();
+    await _cancelRange(_kahfBase, 10);
+
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (!(prefs.getBool(kKahfEnabled) ?? false)) return;
+
+    final int hour = prefs.getInt(kKahfHour) ?? 8;
+    final int minute = prefs.getInt(kKahfMinute) ?? 0;
+    final AndroidScheduleMode mode = await _scheduleMode();
+    final DateTime today = DateTime.now();
+
+    int n = 0;
+    for (int d = 0; d < _reminderDays; d++) {
+      final DateTime day = today.add(Duration(days: d));
+      if (day.weekday != DateTime.friday) continue;
+      await _scheduleAt(
+        id: _kahfBase + n,
+        title: 'جمعة مباركة 🌿 سورة الكهف',
+        body: 'من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين',
+        when: DateTime(day.year, day.month, day.day, hour, minute),
+        payload: 'wird_kahf',
+        mode: mode,
+      );
+      n++;
+    }
+  }
+
+  /// يفتح السورة في المصحف عند النقر على إشعار الورد.
+  Future<void> _openSurahFromReminder(int surahNum) async {
+    try {
+      final List<Map<String, dynamic>> surahs = await QuranDbHelper.getSurahs();
+      final Map<String, dynamic> row = surahs.firstWhere(
+            (Map<String, dynamic> m) => (m['number'] as num).toInt() == surahNum,
+      );
+      final int page = (row['page'] as num).toInt();
+      navigatorKey.currentState?.push(
+        MaterialPageRoute<void>(builder: (_) => QuranPageScreen(startPage: page)),
+      );
+    } catch (e) {
+      debugPrint('تعذّر فتح السورة من التذكير: $e');
+      navigatorKey.currentState?.push(
+        MaterialPageRoute<void>(builder: (_) => const SurahIndexScreen()),
+      );
+    }
+  }
+
   /// يعيد جدولة كل التذكيرات (استدعِها من الإعدادات ومن بدء التطبيق).
   Future<void> rescheduleAllReminders() async {
     await scheduleSuhoor();
     await scheduleAdhkar();
     await scheduleDailyVerse();
+    await scheduleMulk();
+    await scheduleKahf();
   }
 
   // ---- تصحيح التاريخ الهجري (+/- يوم) ----

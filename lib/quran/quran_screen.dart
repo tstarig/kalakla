@@ -909,9 +909,8 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
     const primaryGold = Color(0xFFC6A664);
 
     // 🌟 فحص الثيم الحالي
-    final bool isDark = _currentTheme == 'dark';
-    final bool isGreen = _currentTheme == 'green';
-    final bool isThemeDarkOrGreen = isDark || isGreen;
+
+    final bool isThemeDarkOrGreen = _currentTheme != 'classic';
 
     const searchTexts = {
       'ar': {'title': 'البحث في آيات القرآن الكريم', 'hint': 'اكتب كلمة أو آية...', 'sub': 'سورة رقم', 'ayah': 'الآية', 'page': 'ص'},
@@ -1191,9 +1190,8 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
     bool isPageBookmarked = _savedBookmarks.contains(pageNum);
 
     // 🌟 استخدام cardColor تماماً مثل القائمة العلوية لتوسيع وتوحيد الألوان بدقة
-    final bool isDark = _currentTheme == 'dark';
-    final bool isGreen = _currentTheme == 'green';
-    final bool isThemeDarkOrGreen = isDark || isGreen;
+
+    final bool isThemeDarkOrGreen = _currentTheme != 'classic';
 
     final Color dialogBg = cardColor; // 🌟 نفس لون الكروت والقائمة العلوية تماماً بناءً على الثيم النشط
     final Color dialogBorder = isThemeDarkOrGreen ? const Color(0xFFCFB53B) : shadowColor;
@@ -1900,9 +1898,8 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
   }
 
   Widget _buildQuickSettings() {
-    final bool isDark = (_currentTheme == 'dark');
-    final bool isGreen = (_currentTheme == 'green');
-    final bool isThemeDarkOrGreen = isDark || isGreen;
+
+    final bool isThemeDarkOrGreen = _currentTheme != 'classic';
 
     final Color contentColor = isThemeDarkOrGreen ? Colors.white : shadowColor;
     final Color containerBgColor = isThemeDarkOrGreen ? const Color(0xFF252525) : Colors.white;
@@ -2717,10 +2714,10 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
   void _showTafseerDialog(int surahNum, int ayahNum, String cleanText, String defaultTafseer, Map<String, String> opt) {
     final bool isDark = _currentTheme == 'dark';
     final bool isGreen = _currentTheme == 'green';
-    final bool isThemeDarkOrGreen = isDark || isGreen;
+    final bool isThemeDarkOrGreen = _currentTheme != 'classic';
     final String currentLocale = Localizations.localeOf(context).languageCode;
 
-    final Color dialogBg = isThemeDarkOrGreen ? (isDark ? const Color(0xFF1E1E1E) : const Color(0xFF16331A)) : cardColor;
+    final Color dialogBg = isDark ? const Color(0xFF1E1E1E) : (isGreen ? const Color(0xFF16331A) : cardColor);
     final Color dialogBorder = isThemeDarkOrGreen ? const Color(0xFFCFB53B) : shadowColor;
     final Color textColor = isThemeDarkOrGreen ? Colors.white : shadowColor;
     final Color tafseerTextColor = isThemeDarkOrGreen ? Colors.white : Colors.black87;
@@ -2936,9 +2933,9 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
     // 🌟 فحص الثيم الحالي (داكن أو أخضر عميق) لتحديد الألوان بدقة
     final bool isDark = _currentTheme == 'dark';
     final bool isGreen = _currentTheme == 'green';
-    final bool isThemeDarkOrGreen = isDark || isGreen;
+    final bool isThemeDarkOrGreen = _currentTheme != 'classic';
 
-    final Color dialogBg = isThemeDarkOrGreen ? (isDark ? const Color(0xFF1E1E1E) : const Color(0xFF16331A)) : cardColor;
+    final Color dialogBg = isDark ? const Color(0xFF1E1E1E) : (isGreen ? const Color(0xFF16331A) : cardColor);
     final Color dialogBorder = isThemeDarkOrGreen ? const Color(0xFFCFB53B) : shadowColor;
     final Color titleColor = isThemeDarkOrGreen ? const Color(0xFFCFB53B) : shadowColor;
     final Color textColor = isThemeDarkOrGreen ? Colors.white : shadowColor;
@@ -3033,9 +3030,8 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
 
   void _showSurahIndex() {
     final currentLocale = Localizations.localeOf(context).languageCode;
-    final bool isDark = (_currentTheme == 'dark');
-    final bool isGreen = (_currentTheme == 'green');
-    final bool isThemeDarkOrGreen = isDark || isGreen;
+
+    final bool isThemeDarkOrGreen = _currentTheme != 'classic';
 
     final Color contentColor = isThemeDarkOrGreen ? Colors.white : shadowColor;
     final Color accentColor = isThemeDarkOrGreen ? const Color(0xFFD4AF37) : const Color(0xFF8B6508);

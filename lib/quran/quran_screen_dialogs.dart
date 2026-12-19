@@ -1,4 +1,4 @@
-part of '../quran_screen.dart';
+part of 'quran_screen.dart';
 
 // ignore_for_file: invalid_use_of_protected_member
 

@@ -13,17 +13,14 @@ import 'package:audioplayers/audioplayers.dart';
 import '../core/app_localizations.dart';
 import '../core/db_helper.dart';
 import 'quran_audio.dart';
-import 'widgets/quran_page_body.dart';
-import 'widgets/quran_painters.dart';
-import 'utils/bookmark_utils.dart';
-export 'screens/surah_index_screen.dart';
-export 'screens/surah_list_content.dart';
-export 'screens/bookmarks_screen.dart';
+import 'quran_theme.dart';
+import 'quran_widgets.dart';
+export 'surah_index_screen.dart';
 
-part 'parts/quran_page_dialogs.dart';
-part 'parts/quran_page_settings.dart';
-part 'parts/quran_page_hizb.dart';
-part 'parts/quran_page_verses.dart';
+part 'quran_screen_dialogs.dart';
+part 'quran_screen_settings.dart';
+part 'quran_screen_hizb.dart';
+part 'quran_screen_verses.dart';
 
 class QuranPageScreen extends StatefulWidget {
   final int startPage;
@@ -902,7 +899,3 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
   };
 
 }
-
-// ==========================================
-// جسم صفحة المصحف: تمرير داخلي ذكي لا يعطّل تمرير الصفحات
-// ==========================================

@@ -401,7 +401,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final List<(String, String, List<Color>)> themes = [
       ('classic', localization?.translate('theme_classic') ?? "الخشبي الكلاسيكي", const [Color(0xFF4E3B33), Color(0xFFB88426)]),
       ('dark', localization?.translate('theme_dark') ?? "الليلي الداكن", const [Color(0xFF1A1A1A), Color(0xFFD4B24C)]),
-      ('green', localization?.translate('theme_green') ?? "الأخضر الهادئ", const [Color(0xFF1F6B27), Color(0xFFE8F5E9)]),
+      ('green', localization?.translate('theme_green') ?? "الأخضر الهادئ", const [Color(0xFF1F6B27), Color(0xFFA8E6C4)]),
       ('colorful', localization?.translate('theme_colorful') ?? "الملون الحيوي", const [Color(0xFF1E3A8A), Color(0xFFFFD166)]),
     ];
 
@@ -559,7 +559,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         primaryColor = const Color(0xFFCFB53B);
         shadowColor = const Color(0xFF333333);
       } else if (theme == 'green') {
-        backgroundColor = const Color(0xFFE8F5E9);
+        backgroundColor = const Color(0xFFDCEFE2);
         primaryColor = const Color(0xFF2E7D32);
         shadowColor = const Color(0xFF1B5E20);
       } else if (theme == 'colorful') {

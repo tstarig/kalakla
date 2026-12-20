@@ -375,7 +375,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
                             final bool isThemeDarkOrGreenOrColorful = isDark || isColorful;
 
                             final bool isClassic = (_currentTheme == 'classic' || _currentTheme == 'green');
-                            final Color menuBgColor = isClassic ? Colors.white : cardColor;
+                            final Color menuBgColor = cardColor;
                             final Color menuBorderColor = isClassic ? shadowColor : const Color(0xFFCFB53B);
                             final Color menuTextColor = isClassic ? shadowColor : Colors.white;
 

@@ -398,6 +398,8 @@ List<Color> surahBarFillColorsFor(String theme) {
   switch (theme) {
     case 'dark':
       return const [Color(0xFF26241F), Color(0xFF3A362B), Color(0xFF1C1B18)];
+    case 'green':
+      return const [Color(0xFF8FD3AC), Color(0xFFD6F5E3), Color(0xFF7BC79A), Color(0xFFD0F3E0), Color(0xFF6BBB8C)];
     case 'colorful':
       return const [Color(0xFF1B2740), Color(0xFF2C4066), Color(0xFF0F172A)];
     default:
@@ -410,6 +412,8 @@ List<Color> surahBarRimColorsFor(String theme) {
   switch (theme) {
     case 'dark':
       return const [Color(0xFF8A6D1F), Color(0xFFFFE9A0), Color(0xFFC9A227), Color(0xFFFFF1B8), Color(0xFFB8962E), Color(0xFFF6DC84), Color(0xFF8A6D1F)];
+    case 'green':
+      return const [Color(0xFF1F6B45), Color(0xFF9ADBB8), Color(0xFF2E8B57), Color(0xFFD6F5E3), Color(0xFF2A7F52), Color(0xFF8FD3AC), Color(0xFF1F6B45)];
     case 'colorful':
       return const [Color(0xFF0A7E96), Color(0xFFB5F7FF), Color(0xFF00C8E0), Color(0xFFE6FDFF), Color(0xFF00A8C2), Color(0xFF8CF1FF), Color(0xFF0A7E96)];
     default:
@@ -422,6 +426,8 @@ Color surahBarInnerColorFor(String theme) {
   switch (theme) {
     case 'dark':
       return const Color(0xFFE0BC4E);
+    case 'green':
+      return const Color(0xFF1F5C3A);
     case 'colorful':
       return const Color(0xFF5CF0FF);
     default:

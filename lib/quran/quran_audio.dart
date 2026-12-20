@@ -253,7 +253,7 @@ class QuranAudioBar extends StatelessWidget {
 
         final bool classic = theme == 'classic' || theme == 'green';
         final Color fg = classic ? shadowColor : Colors.white;
-        final Color bg = classic ? Colors.white : cardColor;
+        final Color bg = cardColor;
         const Color gold = Color(0xFFD4AF37);
         final bool ar = Localizations.localeOf(context).languageCode == 'ar';
         final QuranReciter r = audio.reciter;
@@ -348,7 +348,7 @@ Future<void> showQuranAudioSettings(
     }) {
   final bool classic = theme == 'classic' || theme == 'green';
   final Color fg = classic ? shadowColor : Colors.white;
-  final Color bg = classic ? Colors.white : cardColor;
+  final Color bg = cardColor;
   const Color gold = Color(0xFFD4AF37);
   final bool ar = Localizations.localeOf(context).languageCode == 'ar';
 

@@ -90,7 +90,7 @@ extension _QuranPageSettings on _QuranPageScreenState {
     final bool isThemeDarkOrGreen = _isDarkish;
 
     final Color contentColor = isThemeDarkOrGreen ? Colors.white : shadowColor;
-    final Color containerBgColor = isThemeDarkOrGreen ? const Color(0xFF252525) : Colors.white;
+    final Color containerBgColor = isThemeDarkOrGreen ? const Color(0xFF252525) : (_currentTheme == 'green' ? const Color(0xFFBFE9D1) : Colors.white);
     final Color borderColor = isThemeDarkOrGreen ? const Color(0xFFCFB53B) : shadowColor;
 
     List<String> availableFonts = ['HafsUthmanic', 'MeQuran', 'ScheherazadeBold'];

@@ -17,7 +17,7 @@ class WidgetPalette(
             )
             "green" -> WidgetPalette(
                 R.drawable.widget_bg_green,
-                Color.parseColor("#1B3A1F"), Color.parseColor("#4E6B52"), Color.parseColor("#9A7B16")
+                Color.parseColor("#0B3B26"), Color.parseColor("#3F6B55"), Color.parseColor("#8A6D1B")
             )
             "colorful" -> WidgetPalette(
                 R.drawable.widget_bg_colorful,

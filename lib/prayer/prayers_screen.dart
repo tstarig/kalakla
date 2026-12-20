@@ -48,14 +48,14 @@ class _PPalette {
         );
       case 'green':
         return const _PPalette(
-          bg: Color(0xFFC8E6C9),
-          overlay: Color(0xE6A5D6A7),
-          pattern: Color(0x1A1B5E20),
-          gold: Color(0xFF9A7B16),
-          tileA: Color(0xFFFFFFFF),
-          tileB: Color(0xFFD7EDD8),
-          text: Color(0xFF1B3A1F),
-          muted: Color(0xFF4E6B52),
+          bg: Color(0xFFDCEFE2),
+          overlay: Color(0xE6DCEFE2),
+          pattern: Color(0x262E7D4F),
+          gold: Color(0xFF8A6D1B),
+          tileA: Color(0xFFDDF7E9),
+          tileB: Color(0xFFA8E6C4),
+          text: Color(0xFF0B3B26),
+          muted: Color(0xFF3F6B55),
         );
       case 'colorful':
         return const _PPalette(

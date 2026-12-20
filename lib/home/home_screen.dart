@@ -20,6 +20,7 @@ import '../prayer/prayers_screen.dart';
 import '../azkar/azkar_screen.dart';
 import '../quran/quran_screen.dart';
 import '../quran/juz_screen.dart';
+import '../prayer/fasting_tracker_screen.dart';
 import '../prayer/imsakiyah_screen.dart';
 import '../prayer/hijri_calendar_screen.dart';
 import '../prayer/qibla_screen.dart';
@@ -365,6 +366,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         _buildMenuTile(p, loc?.translate('sebha_title') ?? "السبحة", Icons.fingerprint_rounded, const SebhaScreen()),
                         _buildMenuTile(p, loc?.translate('prayer_times_title') ?? "المواقيت", Icons.mosque_rounded, const PrayersScreen()),
                         _buildMenuTile(p, homeExtraTitle(lang, 'imsakiyah'), Icons.nightlight_round, const ImsakiyahScreen()),
+                        _buildMenuTile(p, homeExtraTitle(lang, 'fasting'), Icons.event_available_rounded, const FastingTrackerScreen()),
                         _buildMenuTile(p, homeExtraTitle(lang, 'hijri'), Icons.calendar_month_rounded, const HijriCalendarScreen()),
                         _buildMenuTile(p, homeExtraTitle(lang, 'qibla'), Icons.explore_rounded, const QiblaScreen()),
                         _buildMenuTile(p, Localizations.localeOf(context).languageCode == 'ar' ? 'الختمة' : 'Khatma', Icons.auto_stories_rounded, const KhatmaScreen()),

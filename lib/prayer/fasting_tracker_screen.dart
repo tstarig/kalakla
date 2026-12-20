@@ -287,7 +287,7 @@ class _FastingTrackerScreenState extends State<FastingTrackerScreen> {
       case 'dark':
         return const [Color(0xFF2B2B2B), Color(0xFF141414)];
       case 'green':
-        return const [Color(0xFF1F6B27), Color(0xFF0B3010)];
+        return const [Color(0xFF2E7D4F), Color(0xFF0B3B26)];
       case 'colorful':
         return const [Color(0xFF1E3A8A), Color(0xFF0B1B4D)];
       default:

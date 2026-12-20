@@ -4,6 +4,22 @@ import '../core/app_localizations.dart';
 
 // نوافذ "انشر الخير" (واتساب) و"تواصل معنا" (ماسنجر) في أسفل الشاشة الرئيسية
 
+// ألوان واضحة بحسب سطوع خلفية النافذة: ذهبي وأبيض على الخلفيات الداكنة (الداكن والأخضر والملون)
+class _DialogColors {
+  final Color border;
+  final Color title;
+  final Color text;
+  const _DialogColors(this.border, this.title, this.text);
+}
+
+_DialogColors _dialogColors(Color cardColor, Color shadowColor) {
+  final bool darkBackground = cardColor.computeLuminance() < 0.5;
+  if (darkBackground) {
+    return const _DialogColors(Color(0xFFD4AF37), Color(0xFFD4AF37), Colors.white);
+  }
+  return _DialogColors(shadowColor, shadowColor, shadowColor);
+}
+
 void _launchMessenger() async {
   final Uri url = Uri.parse('https://m.me/100007130742104');
   try {
@@ -80,6 +96,7 @@ https://play.google.com/store/apps/details?id=com.nour.alhuda.app
 void showHomeFastWhatsApp(BuildContext context, {required Color backgroundColor, required Color cardColor, required Color shadowColor}) {
   final BuildContext screenContext = context;
   final loc = AppLocalizations.of(context);
+  final _DialogColors dialogColors = _dialogColors(cardColor, shadowColor);
 
   showDialog(
     context: context,
@@ -87,13 +104,13 @@ void showHomeFastWhatsApp(BuildContext context, {required Color backgroundColor,
     builder: (context) => AlertDialog(
       shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: shadowColor, width: 2)
+          side: BorderSide(color: dialogColors.border, width: 2)
       ),
       backgroundColor: cardColor,
       title: Text(
           loc?.translate('share_app_title') ?? "انشر الخير",
           textAlign: TextAlign.center,
-          style: TextStyle(fontFamily: 'KSA', fontWeight: FontWeight.bold, color: shadowColor)
+          style: TextStyle(fontFamily: 'KSA', fontWeight: FontWeight.bold, color: dialogColors.title)
       ),
       content: Text(
         // 🌟 مفتاح 'share_app_content' أُضيف الآن لقاموس app_localizations.dart
@@ -101,7 +118,7 @@ void showHomeFastWhatsApp(BuildContext context, {required Color backgroundColor,
         // للمستخدم بدل الجملة العربية.
           loc?.translate('share_app_content') ?? "شارك التطبيق لتنال الأجر بإذن الله",
           textAlign: TextAlign.center,
-          style: TextStyle(color: shadowColor)
+          style: TextStyle(color: dialogColors.text)
       ),
       actions: [
         ElevatedButton(
@@ -125,6 +142,7 @@ void showHomeFastWhatsApp(BuildContext context, {required Color backgroundColor,
 
 void showHomeFastMessenger(BuildContext context, {required Color backgroundColor, required Color cardColor, required Color shadowColor}) {
   final loc = AppLocalizations.of(context);
+  final _DialogColors dialogColors = _dialogColors(cardColor, shadowColor);
 
   showDialog(
     context: context,
@@ -132,18 +150,18 @@ void showHomeFastMessenger(BuildContext context, {required Color backgroundColor
     builder: (context) => AlertDialog(
       shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: shadowColor, width: 2)
+          side: BorderSide(color: dialogColors.border, width: 2)
       ),
       backgroundColor: cardColor,
       title: Text(
           loc?.translate('contact_us_title') ?? "تواصل معنا",
           textAlign: TextAlign.center,
-          style: TextStyle(fontFamily: 'KSA', fontWeight: FontWeight.bold, color: shadowColor)
+          style: TextStyle(fontFamily: 'KSA', fontWeight: FontWeight.bold, color: dialogColors.title)
       ),
       content: Text(
           loc?.translate('contact_us_content') ?? "يسعدنا سماع مقترحاتك لتطوير التطبيق",
           textAlign: TextAlign.center,
-          style: TextStyle(color: shadowColor)
+          style: TextStyle(color: dialogColors.text)
       ),
       actions: [
         ElevatedButton(

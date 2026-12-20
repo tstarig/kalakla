@@ -110,10 +110,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           shadowColor = const Color(0xFF333333);
           primaryColor = const Color(0xFFCFB53B);
         } else if (theme == 'green') {
-          backgroundColor = const Color(0xFFE8F5E9);
-          cardColor = Colors.white;
-          shadowColor = const Color(0xFF1B5E20);
-          primaryColor = const Color(0xFF2E7D32);
+          backgroundColor = const Color(0xFFDCEFE2);
+          cardColor = const Color(0xFFDDF7E9);
+          shadowColor = const Color(0xFF0B3B26);
+          primaryColor = const Color(0xFF2E7D4F);
         } else if (theme == 'colorful') {
           backgroundColor = const Color(0xFF0F172A);
           cardColor = const Color(0xFF1E293B);

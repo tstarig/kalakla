@@ -1086,7 +1086,7 @@ class _SmartTickerWidgetState extends State<SmartTickerWidget> with WidgetsBindi
                 } else if (_isInAdhkarWindow(_maghribTime, now)) {
                     dynamicContainerBg = const Color(0xFFE8EAF6); // 🌙 خلفية أذكار المساء
                 } else {
-                    dynamicContainerBg = isGreen ? const Color(0xFFDCEFE1) : Colors.white;
+                    dynamicContainerBg = isGreen ? const Color(0xFFDDF7E9) : Colors.white;
                 }
 
                 final Color borderColor = isDark
@@ -1095,15 +1095,15 @@ class _SmartTickerWidgetState extends State<SmartTickerWidget> with WidgetsBindi
                     ? const Color(0xFFE57373)
                     : (_isKursyPlaying
                     ? const Color(0xFFFBC02D)
-                    : (isGreen ? const Color(0xFF2E8B57) : const Color(0xFFDCD6CD))));
+                    : (isGreen ? const Color(0xFF2E7D4F) : const Color(0xFFDCD6CD))));
 
                 final Color defaultTextColor = isDark
                     ? Colors.white
-                    : (isGreen ? const Color(0xFF0B3B1F) : const Color(0xFF2E1A16));
+                    : (isGreen ? const Color(0xFF0B3B26) : const Color(0xFF2E1A16));
 
                 final Color iconColor = isDark
                     ? const Color(0xFFCFB53B)
-                    : (isGreen ? const Color(0xFF145A32) : const Color(0xFF5A5A5A));
+                    : (isGreen ? const Color(0xFF1F6B45) : const Color(0xFF5A5A5A));
 
                 return AnimatedContainer(
                     duration: const Duration(milliseconds: 500),

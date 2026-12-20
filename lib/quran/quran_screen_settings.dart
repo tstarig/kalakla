@@ -14,11 +14,11 @@ extension _QuranPageSettings on _QuranPageScreenState {
         cardColor = const Color(0xFF1F1F1F);
         appBarColor = const Color(0xFF1F1F1F); // 🌟 داكن فخم
       } else if (theme == 'green') {
-        backgroundColor = const Color(0xFF0D1B11);
+        backgroundColor = const Color(0xFFDCE8DB);
         primaryColor = const Color(0xFF2E7D32);
         shadowColor = const Color(0xFF1B5E20);
-        cardColor = const Color(0xFF16331A);
-        appBarColor = const Color(0xFF16331A); // 🌟 أخضر متناسق
+        cardColor = Colors.white;
+        appBarColor = const Color(0xFF2F5D3A); // 🌟 أخضر متناسق
       } else if (theme == 'colorful') {
         backgroundColor = const Color(0xFF0F172A);
         primaryColor = const Color(0xFF00E5FF);
@@ -87,7 +87,7 @@ extension _QuranPageSettings on _QuranPageScreenState {
 
   Widget _buildQuickSettings() {
 
-    final bool isThemeDarkOrGreen = _currentTheme != 'classic';
+    final bool isThemeDarkOrGreen = _isDarkish;
 
     final Color contentColor = isThemeDarkOrGreen ? Colors.white : shadowColor;
     final Color containerBgColor = isThemeDarkOrGreen ? const Color(0xFF252525) : Colors.white;

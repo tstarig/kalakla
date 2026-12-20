@@ -251,7 +251,7 @@ class QuranAudioBar extends StatelessWidget {
         final Map<String, dynamic>? a = audio.currentAyah;
         if (a == null) return const SizedBox.shrink();
 
-        final bool classic = theme == 'classic';
+        final bool classic = theme == 'classic' || theme == 'green';
         final Color fg = classic ? shadowColor : Colors.white;
         final Color bg = classic ? Colors.white : cardColor;
         const Color gold = Color(0xFFD4AF37);
@@ -346,7 +346,7 @@ Future<void> showQuranAudioSettings(
       required Color cardColor,
       required Color shadowColor,
     }) {
-  final bool classic = theme == 'classic';
+  final bool classic = theme == 'classic' || theme == 'green';
   final Color fg = classic ? shadowColor : Colors.white;
   final Color bg = classic ? Colors.white : cardColor;
   const Color gold = Color(0xFFD4AF37);

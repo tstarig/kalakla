@@ -41,14 +41,14 @@ class QPalette {
         );
       case 'green':
         return const QPalette(
-          bg: Color(0xFFE8F5E9),
-          overlay: Color(0xD9E8F5E9),
+          bg: Color(0xFFDCE8DB),
+          overlay: Color(0xD9DCE8DB),
           pattern: Color(0x1A1B5E20),
-          gold: Color(0xFF9A7B16),
+          gold: Color(0xFF8C7424),
           tileA: Color(0xFFFFFFFF),
-          tileB: Color(0xFFEAF5EA),
-          text: Color(0xFF1B3A1F),
-          muted: Color(0xFF4E6B52),
+          tileB: Color(0xFFEDF4EB),
+          text: Color(0xFF1F3326),
+          muted: Color(0xFF587062),
         );
       case 'colorful':
         return const QPalette(

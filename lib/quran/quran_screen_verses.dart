@@ -70,8 +70,8 @@ extension _QuranPageVerses on _QuranPageScreenState {
               "$pageNum",
               shadeRight: pageNum.isOdd,
               // الثيمات الداكنة والأخضر والملوّن صفحاتها داكنة (نصها أبيض)، فتأخذ الكتاب الذهبي والرقم الأبيض
-              accent: _currentTheme != 'classic' ? const Color(0xFFFFD700) : const Color(0xFF817522),
-              numberColor: _currentTheme != 'classic' ? Colors.white : const Color(0xFF3E2723),
+              accent: _isDarkish ? const Color(0xFFFFD700) : const Color(0xFF817522),
+              numberColor: _isDarkish ? Colors.white : const Color(0xFF3E2723),
               backdrop: usePaintedFrame ? pagePanelColorsFor(_currentTheme).last : null, // يقطع خط الإطار خلف الكتاب
             ),
           ),
@@ -264,9 +264,8 @@ extension _QuranPageVerses on _QuranPageScreenState {
     if (versesList.isEmpty) return const SizedBox.shrink();
 
     final bool isDark = (_currentTheme == 'dark');
-    final bool isGreen = (_currentTheme == 'green');
     final bool isColorful = (_currentTheme == 'colorful');
-    final bool isThemeDarkOrGreenOrColorful = isDark || isGreen || isColorful;
+    final bool isThemeDarkOrGreenOrColorful = isDark || isColorful;
 
 
 
@@ -274,7 +273,7 @@ extension _QuranPageVerses on _QuranPageScreenState {
     // 🌟 اشتقاق الألوان لحظياً وديناميكياً حسب الثيم الحالي لضمان التحديث الفوري
     final Color dynamicCardColor = switch (_currentTheme) {
       'dark' => const Color(0xFF1F1F1F),
-      'green' => const Color(0xFF16331A),
+      'green' => Colors.white,
       'colorful' => const Color(0xFF1E293B),
       _ => Colors.white,
     };
@@ -379,7 +378,7 @@ extension _QuranPageVerses on _QuranPageScreenState {
 
   // 🌟 ترويسة السورة المرسومة: حلقة ذهبية، لوحة بتدرج الثيم، واسم السورة بين زخرفتين
   Widget _buildPaintedSurahHeader(String displayName, bool isArabic) {
-    final bool darkish = _currentTheme != 'classic';
+    final bool darkish = _isDarkish;
     final Color nameColor = darkish ? const Color(0xFFFFD700) : const Color(0xFF3E2418);
     const double barHeight = 62;
 
@@ -415,7 +414,6 @@ extension _QuranPageVerses on _QuranPageScreenState {
   Widget _buildSurahHeaderCard(String surahName, int surahNumber) {
     final currentLocale = Localizations.localeOf(context).languageCode;
     final bool isDark = (_currentTheme == 'dark');
-    final bool isGreen = (_currentTheme == 'green');
 
     String displayName;
     if (currentLocale == 'ar') {
@@ -442,7 +440,7 @@ extension _QuranPageVerses on _QuranPageScreenState {
           decoration: BoxDecoration(
             color: isDark
                 ? const Color(0xFF252525).withValues(alpha: 0.95)
-                : (isGreen ? const Color(0xFF16331A).withValues(alpha: 0.95) : Colors.white.withValues(alpha: 0.85)),
+                : Colors.white.withValues(alpha: 0.85),
             borderRadius: BorderRadius.circular(6.0),
             boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 1, offset: Offset(0, 1))],
           ),
@@ -452,7 +450,7 @@ extension _QuranPageVerses on _QuranPageScreenState {
             style: TextStyle(
               fontFamily: currentLocale == 'ar' ? 'SurahNameV2' : 'ScheherazadeBold',
               fontSize: currentLocale == 'ar' ? 45 : 18,
-              color: (isDark || isGreen) ? const Color(0xFFFFD700) : shadowColor,
+              color: isDark ? const Color(0xFFFFD700) : shadowColor,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -464,7 +462,7 @@ extension _QuranPageVerses on _QuranPageScreenState {
   // تصميم عنصر القائمة المضغوط المطابق للنافذة الجانبية
   Widget _buildCompactMenuOption({required IconData icon, required String title, required Color color, required VoidCallback onTap}) {
     // 🌟 إذا لم يكن الثيم كلاسيكي (أي أنه أخضر عميق أو داكن)، فالنص أبيض ناصع 100%
-    final bool isNotClassic = _currentTheme != 'classic';
+    final bool isNotClassic = _isDarkish;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3.0),
@@ -552,7 +550,7 @@ extension _QuranPageVerses on _QuranPageScreenState {
       if (isAllah) {
         if (currentTheme == 'colorful') {
           textColor = const Color(0xFF00FFFF);
-        } else if (currentTheme == 'classic') {
+        } else if (currentTheme == 'classic' || currentTheme == 'green') {
           textColor = const Color(0xFFD4AF37);
         } else {
           textColor = const Color(0xFFFFD700);

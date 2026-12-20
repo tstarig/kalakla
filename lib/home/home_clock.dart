@@ -636,10 +636,10 @@ class _FloatingClockDialogContentState extends State<FloatingClockDialogContent>
         textColor = const Color(0xFFF3ECDA);
         break;
       case 'green':
-        cardA = const Color(0xFFFFFFFF);
-        cardB = const Color(0xFFDCEEDD);
-        gold = const Color(0xFF9A7B16);
-        textColor = const Color(0xFF1B3A1F);
+        cardA = const Color(0xFFDDF7E9);
+        cardB = const Color(0xFFA8E6C4);
+        gold = const Color(0xFF8A6D1B);
+        textColor = const Color(0xFF0B3B26);
         break;
       case 'colorful':
         cardA = const Color(0xFF1E293B);

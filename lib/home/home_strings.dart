@@ -66,10 +66,10 @@ Map<String, String> homeTr(String lang) => kHomeTexts[lang] ?? kHomeTexts['ar']!
 
 // عناوين البلاطات الجديدة بأربع لغات
 const Map<String, Map<String, String>> kHomeExtraTitles = {
-  'ar': {'imsakiyah': 'إمساكية رمضان', 'hijri': 'التقويم الهجري', 'qibla': 'القبلة'},
-  'en': {'imsakiyah': 'Imsakiyah', 'hijri': 'Hijri Calendar', 'qibla': 'Qibla'},
-  'fr': {'imsakiyah': 'Imsakiyah', 'hijri': 'Calendrier', 'qibla': 'Qibla'},
-  'hi': {'imsakiyah': 'इम्साकिया', 'hijri': 'हिजरी कैलेंडर', 'qibla': 'क़िबला'},
+  'ar': {'imsakiyah': 'إمساكية رمضان', 'hijri': 'التقويم الهجري', 'qibla': 'القبلة', 'fasting': 'متتبع الصيام'},
+  'en': {'imsakiyah': 'Imsakiyah', 'hijri': 'Hijri Calendar', 'qibla': 'Qibla', 'fasting': 'Fasting Tracker'},
+  'fr': {'imsakiyah': 'Imsakiyah', 'hijri': 'Calendrier', 'qibla': 'Qibla', 'fasting': 'Suivi du jeûne'},
+  'hi': {'imsakiyah': 'इम्साकिया', 'hijri': 'हिजरी कैलेंडर', 'qibla': 'क़िबला', 'fasting': 'रोज़ा ट्रैकर'},
 };
 
 String homeExtraTitle(String lang, String key) => (kHomeExtraTitles[lang] ?? kHomeExtraTitles['ar']!)[key]!;

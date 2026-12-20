@@ -95,10 +95,10 @@ extension _QuranPageHizb on _QuranPageScreenState {
     final String lang = Localizations.localeOf(context).languageCode;
     final List<String> kinds = _QuranPageScreenState._hizbKindTemplates[lang] ?? _QuranPageScreenState._hizbKindTemplates['ar']!;
 
-    final bool isDarkTheme = _currentTheme != 'classic';
+    final bool isDarkTheme = _isDarkish;
     final Color pillColor = switch (_currentTheme) {
       'dark' => const Color(0xFF1F1F1F),
-      'green' => const Color(0xFF16331A),
+      'green' => Colors.white,
       'colorful' => const Color(0xFF1E293B),
       _ => Colors.white,
     };

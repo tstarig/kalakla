@@ -48,6 +48,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
   bool _isHorizontalScroll = false;
 
   String _currentTheme = 'classic';
+  bool get _isDarkish => _currentTheme == 'dark' || _currentTheme == 'colorful';
   Color backgroundColor = const Color(0xFFBBB7AE);
   Color shadowColor = const Color(0xFF5D4037);
   Color primaryColor = const Color(0xFF8D6E63); // 🌟 أضف هذا السطر هنا لتختفي المشكلة
@@ -155,11 +156,11 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
         cardColor = const Color(0xFF1F1F1F);
         appBarColor = const Color(0xFF1F1F1F);
       } else if (theme == 'green') {
-        backgroundColor = const Color(0xFF0D1B11);
+        backgroundColor = const Color(0xFFDCE8DB);
         shadowColor = const Color(0xFF1B5E20);
         primaryColor = const Color(0xFF2E7D32);
-        cardColor = const Color(0xFF16331A);
-        appBarColor = const Color(0xFF16331A);
+        cardColor = Colors.white;
+        appBarColor = const Color(0xFF2F5D3A);
       } else if (theme == 'colorful') {
         backgroundColor = const Color(0xFF0F172A);
         shadowColor = const Color(0xFF1E3A8A);
@@ -347,7 +348,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
           Positioned.fill(
             child: Container(
               color: _currentTheme == 'green'
-                  ? const Color(0xFFC2D9C3).withValues(alpha: 0.95)
+                  ? const Color(0xFFDCE8DB).withValues(alpha: 0.95)
                   : (isDark ? const Color(0xFF121212).withValues(alpha: 0.9) : backgroundColor.withValues(alpha: 0.9)),
             ),
           ),
@@ -370,11 +371,10 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
 
                             // استخدام المتغيرات لكي يختفي تحذير عدم الاستخدام
                             final bool isDark = (_currentTheme == 'dark');
-                            final bool isGreen = (_currentTheme == 'green');
                             final bool isColorful = (_currentTheme == 'colorful');
-                            final bool isThemeDarkOrGreenOrColorful = isDark || isGreen || isColorful;
+                            final bool isThemeDarkOrGreenOrColorful = isDark || isColorful;
 
-                            final bool isClassic = (_currentTheme == 'classic');
+                            final bool isClassic = (_currentTheme == 'classic' || _currentTheme == 'green');
                             final Color menuBgColor = isClassic ? Colors.white : cardColor;
                             final Color menuBorderColor = isClassic ? shadowColor : const Color(0xFFCFB53B);
                             final Color menuTextColor = isClassic ? shadowColor : Colors.white;
@@ -786,13 +786,13 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
   static const Map<String, Color> _sajdahAyahColors = {
     'classic': Color(0xFFB3261E),  // قرمزي على الخلفية البيضاء
     'dark': Color(0xFFF48FB1),     // وردي فاتح على الداكن
-    'green': Color(0xFFFF8A80),    // مرجاني على الأخضر الداكن
+    'green': Color(0xFFB3261E),    // مرجاني على الأخضر الداكن
     'colorful': Color(0xFFFFB74D), // كهرماني على الأزرق الداكن
   };
   static const Map<String, Color> _sajdahMarkColors = {
     'classic': Color(0xFF1565C0),  // أزرق عميق
     'dark': Color(0xFFB388FF),     // بنفسجي
-    'green': Color(0xFFE040FB),    // أرجواني ساطع
+    'green': Color(0xFF1565C0),    // أرجواني ساطع
     'colorful': Color(0xFFFF6E6E), // أحمر فاتح
   };
 
@@ -801,7 +801,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
   static const Map<String, List<Color>> _rubKindColors = {
     'classic': [Color(0xFF6A1B9A), Color(0xFF00796B), Color(0xFFE65100), Color(0xFF1565C0)],  // أرجواني، أخضر مزرق، برتقالي، أزرق
     'dark': [Color(0xFFB2FF59), Color(0xFFEA80FC), Color(0xFF82B1FF), Color(0xFFFF6E6E)],     // ليموني، أوركيد، أزرق فاتح، مرجاني
-    'green': [Color(0xFFB39DDB), Color(0xFF90CAF9), Color(0xFFF48FB1), Color(0xFFE6EE9C)],    // لافندر، سماوي، وردي، ليموني باهت
+    'green': [Color(0xFF6A1B9A), Color(0xFF00796B), Color(0xFFE65100), Color(0xFF1565C0)],    // لافندر، سماوي، وردي، ليموني باهت
     'colorful': [Color(0xFFC792EA), Color(0xFFF1FA8C), Color(0xFFFFAB91), Color(0xFF82AAFF)], // بنفسجي، أصفر، خوخي، أزرق
   };
   static const int _rubHighlightWords = 3; // عدد الكلمات الملوّنة بعد العلامة (غيّرها إلى 2 لكلمتين)

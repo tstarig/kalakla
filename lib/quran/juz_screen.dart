@@ -375,7 +375,7 @@ class _JuzScreenState extends State<JuzScreen> {
         if (theme == 'dark') {
           backgroundColor = const Color(0xFF121212);
         } else if (theme == 'green') {
-          backgroundColor = const Color(0xFFE8F5E9);
+          backgroundColor = const Color(0xFFDCE8DB);
         } else if (theme == 'colorful') {
           backgroundColor = const Color(0xFF0F172A);
         } else {

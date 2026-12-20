@@ -44,15 +44,15 @@ class HomePalette {
         );
       case 'green':
         return const HomePalette(
-          overlay: Color(0xD9E8F5E9),
-          pattern: Color(0x1A1B5E20),
+          overlay: Color(0xDDDCEFE2),
+          pattern: Color(0x262E7D4F),
           heroA: Color(0xFF1F6B27),
           heroB: Color(0xFF0B3010),
-          gold: Color(0xFF9A7B16),
-          tileA: Color(0xFFFFFFFF),
-          tileB: Color(0xFFEAF5EA),
-          text: Color(0xFF1B3A1F),
-          muted: Color(0xFF4E6B52),
+          gold: Color(0xFF8A6D1B),
+          tileA: Color(0xFFDDF7E9),
+          tileB: Color(0xFFA8E6C4),
+          text: Color(0xFF0B3B26),
+          muted: Color(0xFF3F6B55),
         );
       case 'colorful':
         return const HomePalette(

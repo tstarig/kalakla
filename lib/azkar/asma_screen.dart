@@ -111,6 +111,20 @@ const List<(String, String, String)> _kAsma = [
   ('الصبور', 'الذي لا يعاجل العصاة بالعقوبة', 'The Patient'),
 ];
 
+// لوحة الأخضر النعناعي (نفس ألوان الأذكار والسبحة) تخص هذه الشاشة فقط
+const AppPalette _kMintPalette = AppPalette(
+  bg: Color(0xFFDCEFE2),
+  overlay: Color(0xDDDCEFE2),
+  pattern: Color(0x262E7D4F),
+  gold: Color(0xFF8A6D1B),
+  tileA: Color(0xFFDDF7E9),
+  tileB: Color(0xFFA8E6C4),
+  text: Color(0xFF0B3B26),
+  muted: Color(0xFF3F6B55),
+);
+
+AppPalette _asmaPalette(String theme) => theme == 'green' ? _kMintPalette : AppPalette.of(theme);
+
 // ألوان البلاطات والبطاقة لكل ثيم: لون "قوي" (غامق) ولون "فاتح" يتناوبان كرقعة الشطرنج
 class _AsmaColors {
   const _AsmaColors({
@@ -142,12 +156,12 @@ class _AsmaColors {
         );
       case 'green':
         return const _AsmaColors(
-          strongA: Color(0xFF2E7D32),
-          strongB: Color(0xFF1B5E20),
-          strongText: Color(0xFFF1F8E9),
-          lightA: Color(0xFFFFFFFF),
-          lightB: Color(0xFFEAF5EA),
-          lightText: Color(0xFF1B5E20),
+          strongA: Color(0xFF2E9A68),
+          strongB: Color(0xFF1B7A50),
+          strongText: Color(0xFFFFF8DC),
+          lightA: Color(0xFFDDF7E9),
+          lightB: Color(0xFFA8E6C4),
+          lightText: Color(0xFF0B3B26),
         );
       case 'colorful':
         return const _AsmaColors(
@@ -341,7 +355,7 @@ class _AsmaScreenState extends State<AsmaScreen> {
   }
 
   void _show(int start) {
-    final AppPalette p = AppPalette.of(_theme);
+    final AppPalette p = _asmaPalette(_theme);
     final _AsmaColors c = _AsmaColors.of(_theme);
     final GlobalKey shareKey = GlobalKey();
     int i = start;
@@ -584,7 +598,7 @@ class _AsmaScreenState extends State<AsmaScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette p = AppPalette.of(_theme);
+    final AppPalette p = _asmaPalette(_theme);
     final _AsmaColors c = _AsmaColors.of(_theme);
     final String title = _lang == 'ar' ? 'أسماء الله الحسنى' : 'Names of Allah';
 

@@ -11,7 +11,7 @@ extension _QuranPageDialogs on _QuranPageScreenState {
 
     // 🌟 فحص الثيم الحالي
 
-    final bool isThemeDarkOrGreen = _currentTheme != 'classic';
+    final bool isThemeDarkOrGreen = _isDarkish;
 
     const searchTexts = {
       'ar': {'title': 'البحث في آيات القرآن الكريم', 'hint': 'اكتب كلمة أو آية...', 'sub': 'سورة رقم', 'ayah': 'الآية', 'page': 'ص'},
@@ -292,7 +292,7 @@ extension _QuranPageDialogs on _QuranPageScreenState {
 
     // 🌟 استخدام cardColor تماماً مثل القائمة العلوية لتوسيع وتوحيد الألوان بدقة
 
-    final bool isThemeDarkOrGreen = _currentTheme != 'classic';
+    final bool isThemeDarkOrGreen = _isDarkish;
 
     final Color dialogBg = cardColor; // 🌟 نفس لون الكروت والقائمة العلوية تماماً بناءً على الثيم النشط
     final Color dialogBorder = isThemeDarkOrGreen ? const Color(0xFFCFB53B) : shadowColor;
@@ -518,11 +518,10 @@ extension _QuranPageDialogs on _QuranPageScreenState {
 
   void _showTafseerDialog(int surahNum, int ayahNum, String cleanText, String defaultTafseer, Map<String, String> opt) {
     final bool isDark = _currentTheme == 'dark';
-    final bool isGreen = _currentTheme == 'green';
-    final bool isThemeDarkOrGreen = _currentTheme != 'classic';
+    final bool isThemeDarkOrGreen = _isDarkish;
     final String currentLocale = Localizations.localeOf(context).languageCode;
 
-    final Color dialogBg = isDark ? const Color(0xFF1E1E1E) : (isGreen ? const Color(0xFF16331A) : cardColor);
+    final Color dialogBg = isDark ? const Color(0xFF1E1E1E) : cardColor;
     final Color dialogBorder = isThemeDarkOrGreen ? const Color(0xFFCFB53B) : shadowColor;
     final Color textColor = isThemeDarkOrGreen ? Colors.white : shadowColor;
     final Color tafseerTextColor = isThemeDarkOrGreen ? Colors.white : Colors.black87;
@@ -737,10 +736,9 @@ extension _QuranPageDialogs on _QuranPageScreenState {
   void _showCopyShareOptions(BuildContext context, String cleanText, int ayahNum, int surahNum, String currentLocale, Map<String, String> opt) {
     // 🌟 فحص الثيم الحالي (داكن أو أخضر عميق) لتحديد الألوان بدقة
     final bool isDark = _currentTheme == 'dark';
-    final bool isGreen = _currentTheme == 'green';
-    final bool isThemeDarkOrGreen = _currentTheme != 'classic';
+    final bool isThemeDarkOrGreen = _isDarkish;
 
-    final Color dialogBg = isDark ? const Color(0xFF1E1E1E) : (isGreen ? const Color(0xFF16331A) : cardColor);
+    final Color dialogBg = isDark ? const Color(0xFF1E1E1E) : cardColor;
     final Color dialogBorder = isThemeDarkOrGreen ? const Color(0xFFCFB53B) : shadowColor;
     final Color titleColor = isThemeDarkOrGreen ? const Color(0xFFCFB53B) : shadowColor;
     final Color textColor = isThemeDarkOrGreen ? Colors.white : shadowColor;
@@ -836,7 +834,7 @@ extension _QuranPageDialogs on _QuranPageScreenState {
   void _showSurahIndex() {
     final currentLocale = Localizations.localeOf(context).languageCode;
 
-    final bool isThemeDarkOrGreen = _currentTheme != 'classic';
+    final bool isThemeDarkOrGreen = _isDarkish;
 
     final Color contentColor = isThemeDarkOrGreen ? Colors.white : shadowColor;
     final Color accentColor = isThemeDarkOrGreen ? const Color(0xFFD4AF37) : const Color(0xFF8B6508);

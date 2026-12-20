@@ -156,10 +156,10 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
         cardColor = const Color(0xFF1F1F1F);
         appBarColor = const Color(0xFF1F1F1F);
       } else if (theme == 'green') {
-        backgroundColor = const Color(0xFFDCE8DB);
+        backgroundColor = const Color(0xFFDCEFE2);
         shadowColor = const Color(0xFF1B5E20);
         primaryColor = const Color(0xFF2E7D32);
-        cardColor = Colors.white;
+        cardColor = const Color(0xFFDDF7E9);
         appBarColor = const Color(0xFF2F5D3A);
       } else if (theme == 'colorful') {
         backgroundColor = const Color(0xFF0F172A);
@@ -348,7 +348,7 @@ class _QuranPageScreenState extends State<QuranPageScreen> with WidgetsBindingOb
           Positioned.fill(
             child: Container(
               color: _currentTheme == 'green'
-                  ? const Color(0xFFDCE8DB).withValues(alpha: 0.95)
+                  ? const Color(0xFFDCEFE2).withValues(alpha: 0.95)
                   : (isDark ? const Color(0xFF121212).withValues(alpha: 0.9) : backgroundColor.withValues(alpha: 0.9)),
             ),
           ),

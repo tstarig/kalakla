@@ -273,7 +273,7 @@ extension _QuranPageVerses on _QuranPageScreenState {
     // 🌟 اشتقاق الألوان لحظياً وديناميكياً حسب الثيم الحالي لضمان التحديث الفوري
     final Color dynamicCardColor = switch (_currentTheme) {
       'dark' => const Color(0xFF1F1F1F),
-      'green' => Colors.white,
+      'green' => const Color(0xFFDDF7E9),
       'colorful' => const Color(0xFF1E293B),
       _ => Colors.white,
     };

@@ -375,7 +375,7 @@ class _JuzScreenState extends State<JuzScreen> {
         if (theme == 'dark') {
           backgroundColor = const Color(0xFF121212);
         } else if (theme == 'green') {
-          backgroundColor = const Color(0xFFDCE8DB);
+          backgroundColor = const Color(0xFFDCEFE2);
         } else if (theme == 'colorful') {
           backgroundColor = const Color(0xFF0F172A);
         } else {
@@ -405,10 +405,10 @@ class _JuzScreenState extends State<JuzScreen> {
         );
       case 'green':
         return const _JuzPalette(
-          card: Colors.white,
-          gold: Color(0xFF9A7B16),
-          text: Color(0xFF1B3A1F),
-          muted: Color(0xFF4E6B52),
+          card: Color(0xFFDDF7E9),
+          gold: Color(0xFF8A6D1B),
+          text: Color(0xFF0B3B26),
+          muted: Color(0xFF3F6B55),
           shadow: Color(0xFF1B5E20),
         );
       default:

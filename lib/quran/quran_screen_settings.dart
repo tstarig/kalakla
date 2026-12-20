@@ -14,10 +14,10 @@ extension _QuranPageSettings on _QuranPageScreenState {
         cardColor = const Color(0xFF1F1F1F);
         appBarColor = const Color(0xFF1F1F1F); // 🌟 داكن فخم
       } else if (theme == 'green') {
-        backgroundColor = const Color(0xFFDCE8DB);
+        backgroundColor = const Color(0xFFDCEFE2);
         primaryColor = const Color(0xFF2E7D32);
         shadowColor = const Color(0xFF1B5E20);
-        cardColor = Colors.white;
+        cardColor = const Color(0xFFDDF7E9);
         appBarColor = const Color(0xFF2F5D3A); // 🌟 أخضر متناسق
       } else if (theme == 'colorful') {
         backgroundColor = const Color(0xFF0F172A);

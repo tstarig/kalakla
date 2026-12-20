@@ -98,7 +98,7 @@ extension _QuranPageHizb on _QuranPageScreenState {
     final bool isDarkTheme = _isDarkish;
     final Color pillColor = switch (_currentTheme) {
       'dark' => const Color(0xFF1F1F1F),
-      'green' => Colors.white,
+      'green' => const Color(0xFFDDF7E9),
       'colorful' => const Color(0xFF1E293B),
       _ => Colors.white,
     };

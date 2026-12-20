@@ -40,14 +40,14 @@ class AppPalette {
         );
       case 'green':
         return const AppPalette(
-          bg: Color(0xFF0D1B11),
-          overlay: Color(0xEB0D1B11),
-          pattern: Color(0x14D4B24C),
-          gold: Color(0xFFD4B24C),
-          tileA: Color(0xFF1B4228),
-          tileB: Color(0xFF123019),
-          text: Color(0xFFF1EBD2),
-          muted: Color(0xFF9CB8A8),
+          bg: Color(0xFFDCEFE2),
+          overlay: Color(0xDDDCEFE2),
+          pattern: Color(0x262E7D4F),
+          gold: Color(0xFF8A6D1B),
+          tileA: Color(0xFFDDF7E9),
+          tileB: Color(0xFFA8E6C4),
+          text: Color(0xFF0B3B26),
+          muted: Color(0xFF3F6B55),
         );
       case 'colorful':
         return const AppPalette(

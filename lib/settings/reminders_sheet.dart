@@ -26,6 +26,8 @@ const Map<String, Map<String, String>> _remDict = {
     'kahf': 'سورة الكهف كل جمعة',
     'kahf_sub': 'تذكير أسبوعي يوم الجمعة',
     'wird_time': 'وقت التذكير',
+    'eid': 'زكاة الفطر والعيد',
+    'eid_sub': 'تذكير بزكاة الفطر وتهنئة العيد',
     'hijri': 'تصحيح التاريخ الهجري',
     'hijri_sub': 'إن خالفت رؤية بلدك ما يظهر في التطبيق',
     'day': 'يوم',
@@ -48,6 +50,8 @@ const Map<String, Map<String, String>> _remDict = {
     'kahf': 'Surah Al-Kahf every Friday',
     'kahf_sub': 'Weekly reminder on Friday',
     'wird_time': 'Reminder time',
+    'eid': 'Zakat al-Fitr & Eid',
+    'eid_sub': 'Zakat al-Fitr reminder and Eid greeting',
     'hijri': 'Hijri date correction',
     'hijri_sub': 'If your country\'s moon sighting differs',
     'day': 'day',
@@ -70,6 +74,8 @@ const Map<String, Map<String, String>> _remDict = {
     'kahf': 'Sourate Al-Kahf chaque vendredi',
     'kahf_sub': 'Rappel hebdomadaire le vendredi',
     'wird_time': 'Heure du rappel',
+    'eid': 'Zakat al-Fitr et Aïd',
+    'eid_sub': 'Rappel de la Zakat al-Fitr et vœux de l\'Aïd',
     'hijri': 'Correction de la date hégirienne',
     'hijri_sub': 'Si l\'observation de la lune diffère dans votre pays',
     'day': 'jour',
@@ -92,6 +98,8 @@ const Map<String, Map<String, String>> _remDict = {
     'kahf': 'हर जुमे सूरह अल-कह्फ़',
     'kahf_sub': 'जुमे के दिन साप्ताहिक याद-दिहानी',
     'wird_time': 'याद-दिहानी का समय',
+    'eid': 'ज़कात-उल-फ़ित्र और ईद',
+    'eid_sub': 'ज़कात-उल-फ़ित्र की याद और ईद की मुबारकबाद',
     'hijri': 'हिजरी तारीख़ सुधार',
     'hijri_sub': 'अगर आपके देश में चाँद की तारीख़ अलग हो',
     'day': 'दिन',
@@ -127,6 +135,7 @@ Future<void> showRemindersSheet(BuildContext context, {required String lang, req
     hour: prefs.getInt(NotificationService.kKahfHour) ?? 8,
     minute: prefs.getInt(NotificationService.kKahfMinute) ?? 0,
   );
+  bool eid = prefs.getBool(NotificationService.kEidEnabled) ?? true;
   int hijri = prefs.getInt(NotificationService.kHijriAdjust) ?? 0;
 
   if (!context.mounted) return;
@@ -366,6 +375,11 @@ Future<void> showRemindersSheet(BuildContext context, {required String lang, req
                           },
                         ),
                       ],
+                      const SizedBox(height: 12),
+
+                      // ---- زكاة الفطر والعيد ----
+                      switchRow(_r(lang, 'eid'), _r(lang, 'eid_sub'), eid,
+                              (v) => toggle(NotificationService.kEidEnabled, v, () => eid = v)),
                       const SizedBox(height: 12),
 
                       // ---- تصحيح الهجري ----

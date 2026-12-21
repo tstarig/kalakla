@@ -7,6 +7,7 @@ import 'package:adhan/adhan.dart';
 import '../main.dart';
 import '../home/daily_verse.dart';
 import '../azkar/azkar_screen.dart';
+import '../prayer/hijri_uq.dart';
 import '../prayer/prayers_screen.dart';
 import '../quran/quran_screen.dart';
 import 'db_helper.dart';
@@ -48,6 +49,28 @@ class NotificationService {
     enableVibration: true,
   );
 
+  // قناة تنبيه الصلاة بنغمة الإشعار الافتراضية (بدل صوت الأذان الكامل)
+  final AndroidNotificationChannel _alertChannel =
+  const AndroidNotificationChannel(
+    'prayer_alert_v1',
+    'تنبيه الصلاة',
+    description: 'تنبيه بنغمة قصيرة عند دخول وقت الصلاة',
+    importance: Importance.high,
+    playSound: true,
+    enableVibration: true,
+  );
+
+  // قناة التنبيه الصامت: إشعار ظاهر بلا صوت ولا اهتزاز
+  final AndroidNotificationChannel _silentChannel =
+  const AndroidNotificationChannel(
+    'prayer_silent_v1',
+    'تنبيه الصلاة (صامت)',
+    description: 'إشعار صامت عند دخول وقت الصلاة',
+    importance: Importance.defaultImportance,
+    playSound: false,
+    enableVibration: false,
+  );
+
   // ---------------------------------------------------------------------------
   // تفاصيل الإشعارات
   // ---------------------------------------------------------------------------
@@ -77,6 +100,30 @@ class NotificationService {
     priority: Priority.high,
     playSound: true,
     enableVibration: true,
+    visibility: NotificationVisibility.public,
+  );
+
+  static const AndroidNotificationDetails _alertDetails =
+  AndroidNotificationDetails(
+    'prayer_alert_v1',
+    'تنبيه الصلاة',
+    channelDescription: 'تنبيه بنغمة قصيرة عند دخول وقت الصلاة',
+    importance: Importance.high,
+    priority: Priority.high,
+    playSound: true,
+    enableVibration: true,
+    visibility: NotificationVisibility.public,
+  );
+
+  static const AndroidNotificationDetails _silentDetails =
+  AndroidNotificationDetails(
+    'prayer_silent_v1',
+    'تنبيه الصلاة (صامت)',
+    channelDescription: 'إشعار صامت عند دخول وقت الصلاة',
+    importance: Importance.defaultImportance,
+    priority: Priority.defaultPriority,
+    playSound: false,
+    enableVibration: false,
     visibility: NotificationVisibility.public,
   );
 
@@ -114,6 +161,8 @@ class NotificationService {
 
     await androidPlugin?.createNotificationChannel(_prayerChannel);
     await androidPlugin?.createNotificationChannel(_reminderChannel);
+    await androidPlugin?.createNotificationChannel(_alertChannel);
+    await androidPlugin?.createNotificationChannel(_silentChannel);
     await _cleanupLegacy(androidPlugin);
   }
 
@@ -226,6 +275,8 @@ class NotificationService {
     switch (payload) {
       case 'prayer':
       case 'suhoor':
+      case 'zakat_fitr':
+      case 'eid':
         nav.push(MaterialPageRoute(builder: (_) => const PrayersScreen()));
         break;
       case 'adhkar_morning':
@@ -306,6 +357,30 @@ class NotificationService {
 
   int _prayerId(int dayOffset, int prayerIndex) => 100 + (dayOffset * 10) + prayerIndex;
 
+  // ---- وضع التنبيه لكل صلاة: adhan (أذان كامل) | alert (تنبيه بنغمة) | silent (صامت) | off (متوقف) ----
+  static String prayerModeKey(int prayerIndex) => 'prayer_mode_$prayerIndex';
+
+  NotificationDetails _detailsForMode(String mode) {
+    switch (mode) {
+      case 'alert':
+        return const NotificationDetails(android: _alertDetails);
+      case 'silent':
+        return const NotificationDetails(android: _silentDetails);
+      default:
+        return const NotificationDetails(android: _prayerDetails);
+    }
+  }
+
+  Future<List<String>> getPrayerModes() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    return List<String>.generate(5, (int i) => prefs.getString(prayerModeKey(i)) ?? 'adhan');
+  }
+
+  Future<void> setPrayerMode(int prayerIndex, String mode) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setString(prayerModeKey(prayerIndex), mode);
+  }
+
   Future<void> scheduleAllPrayers({
     required double lat,
     required double lng,
@@ -329,6 +404,7 @@ class NotificationService {
     final CalculationParameters params = CalculationMethod.umm_al_qura.getParameters();
     final DateTime today = DateTime.now();
     final AndroidScheduleMode mode = await _scheduleMode();
+    final List<String> modes = await getPrayerModes();
 
     for (int d = 0; d < days; d++) {
       final DateTime date = today.add(Duration(days: d));
@@ -346,15 +422,18 @@ class NotificationService {
       for (int p = 0; p < prayerTimes.length; p++) {
         final DateTime prayerTime = prayerTimes[p];
         if (prayerTime.isBefore(DateTime.now())) continue;
+        if (modes[p] == 'off') continue;
 
         final tz.TZDateTime scheduledDate = tz.TZDateTime.from(prayerTime, tz.local);
 
         await _notifications.zonedSchedule(
           id: _prayerId(d, p),
           title: 'حان وقت صلاة ${_prayerNames[p]}',
-          body: 'حي على الصلاة • أذان ${_prayerNames[p]} في $city',
+          body: modes[p] == 'adhan'
+              ? 'حي على الصلاة • أذان ${_prayerNames[p]} في $city'
+              : 'حان الآن وقت ${_prayerNames[p]} في $city',
           scheduledDate: scheduledDate,
-          notificationDetails: const NotificationDetails(android: _prayerDetails),
+          notificationDetails: _detailsForMode(modes[p]),
           androidScheduleMode: mode,
           payload: 'prayer',
         );
@@ -599,6 +678,63 @@ class NotificationService {
     }
   }
 
+  // ---- زكاة الفطر وتهنئة العيدين ----
+  static const int _eidBase = 770;            // 770..779
+  static const int _eidLookAheadDays = 60;
+  static const String kEidEnabled = 'eid_reminders_enabled'; // الافتراضي: مفعّل
+
+  /// تذكير بزكاة الفطر في آخر يومين من رمضان (الرابعة عصراً)،
+  /// وتهنئة صباح عيد الفطر وعيد الأضحى قبل الشروق بنصف ساعة.
+  /// التواريخ من جدول أم القرى مع تصحيح التاريخ الهجري المحفوظ.
+  Future<void> scheduleEidReminders() async {
+    if (!_initialized) await initialize();
+    await _cancelRange(_eidBase, 10);
+
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    if (!(prefs.getBool(kEidEnabled) ?? true)) return;
+
+    final int adjust = prefs.getInt(kHijriAdjust) ?? 0;
+    final AndroidScheduleMode mode = await _scheduleMode();
+    final DateTime now = DateTime.now();
+    int zakatSlot = 0;
+
+    for (int d = 0; d < _eidLookAheadDays; d++) {
+      final DateTime day = DateTime(now.year, now.month, now.day + d);
+      final HijriDate? h = HijriUq.fromGregorian(DateTime(day.year, day.month, day.day + adjust));
+      if (h == null || !HijriUq.supports(h.year)) continue;
+
+      if (h.month == 9) {
+        final int left = HijriUq.daysInMonth(h.year, 9) - h.day;
+        if (left <= 1 && zakatSlot < 3) {
+          await _scheduleAt(
+            id: _eidBase + zakatSlot,
+            title: 'زكاة الفطر 🌙',
+            body: left == 0
+                ? 'آخر أيام رمضان، لا تنسَ إخراج زكاة الفطر قبل صلاة العيد'
+                : 'اقترب العيد، أخرج زكاة الفطر عنك وعمّن تعول قبل صلاة العيد',
+            when: DateTime(day.year, day.month, day.day, 16, 0),
+            payload: 'zakat_fitr',
+            mode: mode,
+          );
+          zakatSlot++;
+        }
+      } else if ((h.month == 10 && h.day == 1) || (h.month == 12 && h.day == 10)) {
+        final bool fitr = h.month == 10;
+        final PrayerTimes t = await _timesFor(day);
+        await _scheduleAt(
+          id: _eidBase + (fitr ? 5 : 6),
+          title: fitr ? 'عيد الفطر المبارك 🌙' : 'عيد الأضحى المبارك 🐑',
+          body: fitr
+              ? 'الله أكبر الله أكبر الله أكبر، لا إله إلا الله، والله أكبر الله أكبر ولله الحمد. تقبّل الله منا ومنكم، ولا تنسَ زكاة الفطر قبل الصلاة'
+              : 'الله أكبر الله أكبر الله أكبر، لا إله إلا الله، والله أكبر الله أكبر ولله الحمد. تقبّل الله منا ومنكم',
+          when: t.sunrise.subtract(const Duration(minutes: 30)),
+          payload: 'eid',
+          mode: mode,
+        );
+      }
+    }
+  }
+
   /// يفتح السورة في المصحف عند النقر على إشعار الورد.
   Future<void> _openSurahFromReminder(int surahNum) async {
     try {
@@ -625,6 +761,7 @@ class NotificationService {
     await scheduleDailyVerse();
     await scheduleMulk();
     await scheduleKahf();
+    await scheduleEidReminders();
   }
 
   // ---- تصحيح التاريخ الهجري (+/- يوم) ----

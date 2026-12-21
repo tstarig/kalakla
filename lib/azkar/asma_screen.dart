@@ -159,13 +159,14 @@ class _AsmaColors {
           lightText: Color(0xFFF1F5F9),
         );
       default:
+      // الكلاسيكي: بني دافئ وكريمي وذهبي (ألوان الثيم الكلاسيكي في بقية الشاشات)
         return const _AsmaColors(
-          strongA: Color(0xFF166A4A),
-          strongB: Color(0xFF0D4A33),
-          strongText: Color(0xFFFFF3C4),
-          lightA: Color(0xFFFBF3E2),
-          lightB: Color(0xFFF1E4C8),
-          lightText: Color(0xFF0D4A33),
+          strongA: Color(0xFF4E3B33),
+          strongB: Color(0xFF2A1812),
+          strongText: Color(0xFFFFE9B0),
+          lightA: Color(0xFFFFFDF7),
+          lightB: Color(0xFFF4EBDA),
+          lightText: Color(0xFF3E2A22),
         );
     }
   }

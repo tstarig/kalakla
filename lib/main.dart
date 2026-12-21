@@ -31,6 +31,8 @@ void main() async {
   // 🌟 الجدولة والمهام الثقيلة تعمل بعد ظهور الواجهة لضمان إقلاع فوري وسريع
   NotificationService.instance.scheduleAyatKursyAlarm();
   NotificationService.instance.scheduleAllPrayersFromSavedLocation();
+  // تجديد التذكيرات (السحور والأذكار وآية اليوم والعيد...) عند كل تشغيل حتى لا تنتهي نافذة الثلاثين يوماً
+  NotificationService.instance.rescheduleAllReminders();
 }
 
 class NourAlHudaApp extends StatefulWidget {

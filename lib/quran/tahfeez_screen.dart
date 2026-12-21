@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_palette.dart';
@@ -27,6 +29,14 @@ const Map<String, Map<String, String>> _tt = {
     'in_surah': 'في هذه السورة',
     'of_quran': 'من القرآن',
     'repeat': 'التكرار',
+    'prev_range': 'النطاق السابق',
+    'next_range': 'النطاق التالي',
+    'whole': 'السورة كاملة',
+    'grow_hint': 'مدّ نهاية النطاق بسرعة',
+    'double': 'ضِعف النطاق',
+    'ok': 'تم',
+    'cancel': 'إلغاء',
+    'type_hint': 'اكتب رقم الآية (١ - {n})',
   },
   'en': {
     'title': 'Memorization',
@@ -47,6 +57,14 @@ const Map<String, Map<String, String>> _tt = {
     'in_surah': 'In this surah',
     'of_quran': 'of the Quran',
     'repeat': 'Repeat',
+    'prev_range': 'Previous range',
+    'next_range': 'Next range',
+    'whole': 'Whole surah',
+    'grow_hint': 'Extend the end of the range fast',
+    'double': 'Double range',
+    'ok': 'OK',
+    'cancel': 'Cancel',
+    'type_hint': 'Type the ayah number (1 - {n})',
   },
 };
 
@@ -73,6 +91,11 @@ class _TahfeezScreenState extends State<TahfeezScreen> {
   final Set<int> _revealed = {};
   Set<String> _done = {};
 
+  // ضغطة مطوّلة على + / - تكرّر الخطوة بسرعة متزايدة
+  Timer? _repeatTimer;
+  int _repeatTicks = 0;
+  bool _repeating = false;
+
   Map<String, String> get _t => _tt[_lang] ?? _tt['en']!;
 
   @override
@@ -88,6 +111,7 @@ class _TahfeezScreenState extends State<TahfeezScreen> {
 
   @override
   void dispose() {
+    _repeatTimer?.cancel();
     _audio.removeListener(_onAudio);
     _audio.dispose();
     super.dispose();
@@ -149,6 +173,76 @@ class _TahfeezScreenState extends State<TahfeezScreen> {
     _revealed.clear();
     _audio.stop();
     _saveRange();
+  }
+
+  // يضبط النطاق مع إبقاء (من) <= (إلى): رفع (من) فوق (إلى) يسحب (إلى) معه، وخفض (إلى) تحت (من) يسحب (من) معه.
+  // يعيد true إن تغيّر النطاق. الحفظ يتم بـ _rangeChanged() بعد انتهاء التعديل.
+  bool _setRange(int from, int to, {bool fromChanged = true}) {
+    final int count = _count(_surah);
+    if (count < 1) return false;
+    int f = math.max(1, math.min(from, count));
+    int t = math.max(1, math.min(to, count));
+    if (f > t) {
+      if (fromChanged) {
+        t = f;
+      } else {
+        f = t;
+      }
+    }
+    if (f == _from && t == _to) return false;
+    setState(() {
+      _from = f;
+      _to = t;
+    });
+    return true;
+  }
+
+  bool _nudge(bool isFrom, int delta) {
+    return _setRange(isFrom ? _from + delta : _from, isFrom ? _to : _to + delta, fromChanged: isFrom);
+  }
+
+  void _startRepeat(bool Function() step) {
+    _repeatTimer?.cancel();
+    _repeating = true;
+    _repeatTicks = 0;
+    step();
+    _repeatTimer = Timer.periodic(const Duration(milliseconds: 110), (Timer t) {
+      _repeatTicks++;
+      step();
+      if (_repeatTicks > 12) step();
+      if (_repeatTicks > 30) {
+        step();
+        step();
+      }
+    });
+  }
+
+  void _stopRepeat() {
+    _repeatTimer?.cancel();
+    _repeatTimer = null;
+    if (_repeating) {
+      _repeating = false;
+      _rangeChanged();
+    }
+  }
+
+  Future<void> _typeValue(bool isFrom) async {
+    final AppPalette p = AppPalette.of(_theme);
+    final int count = _count(_surah);
+    final int? v = await showDialog<int>(
+      context: context,
+      builder: (BuildContext ctx) => _NumberDialog(
+        title: isFrom ? _t['from']! : _t['to']!,
+        hint: _t['type_hint']!.replaceAll('{n}', _d(count)),
+        initial: isFrom ? _from : _to,
+        p: p,
+        okLabel: _t['ok']!,
+        cancelLabel: _t['cancel']!,
+        rtl: _lang == 'ar',
+      ),
+    );
+    if (v == null) return;
+    if (_setRange(isFrom ? v : _from, isFrom ? _to : v, fromChanged: isFrom)) _rangeChanged();
   }
 
   List<Map<String, dynamic>> get _range {
@@ -231,17 +325,23 @@ class _TahfeezScreenState extends State<TahfeezScreen> {
   // الواجهة
   // ---------------------------------------------------------------------------
 
-  Widget _stepper(AppPalette p, String label, int value, VoidCallback dec, VoidCallback inc) {
-    Widget btn(IconData i, VoidCallback f) => InkWell(
-          customBorder: const CircleBorder(),
-          onTap: f,
-          child: Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: p.gold, width: 1.3)),
-            child: Icon(i, size: 18, color: p.gold),
-          ),
-        );
+  // عدّاد (من / إلى): ضغطة = آية، ضغطة مطوّلة = تكرار متسارع، والضغط على الرقم يفتح كتابة الرقم مباشرة
+  Widget _stepper(AppPalette p, String label, int value, bool isFrom) {
+    Widget btn(IconData icon, int delta) => GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        if (_nudge(isFrom, delta)) _rangeChanged();
+      },
+      onLongPressStart: (_) => _startRepeat(() => _nudge(isFrom, delta)),
+      onLongPressEnd: (_) => _stopRepeat(),
+      onLongPressCancel: _stopRepeat,
+      child: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: p.gold, width: 1.3)),
+        child: Icon(icon, size: 20, color: p.gold),
+      ),
+    );
     return Expanded(
       child: Column(
         children: [
@@ -250,12 +350,163 @@ class _TahfeezScreenState extends State<TahfeezScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              btn(Icons.remove_rounded, dec),
-              SizedBox(
-                width: 46,
-                child: Text(_d(value), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'KSARegularBold', fontSize: 17, fontWeight: FontWeight.bold, color: p.gold)),
+              btn(Icons.remove_rounded, -1),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _typeValue(isFrom),
+                child: Container(
+                  width: 56,
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.gold.withValues(alpha: 0.5), width: 1.2))),
+                  child: Text(_d(value), textAlign: TextAlign.center, style: TextStyle(fontFamily: 'KSARegularBold', fontSize: 18, fontWeight: FontWeight.bold, color: p.gold)),
+                ),
               ),
-              btn(Icons.add_rounded, inc),
+              btn(Icons.add_rounded, 1),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // شريط سحب لضبط النطاق كله بحركة واحدة
+  Widget _rangeSlider(AppPalette p, int count) {
+    if (count < 2) return const SizedBox.shrink();
+    return SliderTheme(
+      data: SliderTheme.of(context).copyWith(
+        activeTrackColor: p.gold,
+        inactiveTrackColor: p.gold.withValues(alpha: 0.22),
+        thumbColor: p.gold,
+        overlayColor: p.gold.withValues(alpha: 0.16),
+        valueIndicatorColor: p.gold,
+        valueIndicatorTextStyle: TextStyle(color: appOnGold, fontWeight: FontWeight.bold),
+      ),
+      child: RangeSlider(
+        values: RangeValues(_from.toDouble(), _to.toDouble()),
+        min: 1,
+        max: count.toDouble(),
+        divisions: count - 1,
+        labels: RangeLabels(_d(_from), _d(_to)),
+        onChanged: (RangeValues v) {
+          final int f = v.start.round();
+          final int t = v.end.round();
+          if (f != _from || t != _to) {
+            setState(() {
+              _from = f;
+              _to = t;
+            });
+          }
+        },
+        onChangeEnd: (RangeValues v) => _rangeChanged(),
+      ),
+    );
+  }
+
+  Widget _shortcut(AppPalette p, String label, IconData icon, VoidCallback? onTap) {
+    final bool on = onTap != null;
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Opacity(
+          opacity: on ? 1.0 : 0.35,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 3),
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+              color: p.gold.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: p.gold.withValues(alpha: 0.4)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, size: 14, color: p.gold),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(label, style: TextStyle(fontFamily: 'KSARegularBold', fontSize: 11.5, fontWeight: FontWeight.bold, color: p.text)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // السابق / السورة كاملة / التالي: انتقال سريع بنفس حجم النطاق الحالي
+  Widget _rangeShortcuts(AppPalette p, int count) {
+    final int size = _to - _from + 1;
+    return Row(
+      children: [
+        _shortcut(
+          p,
+          _t['prev_range']!,
+          Icons.arrow_back_ios_new_rounded,
+          _from > 1
+              ? () {
+            final int nt = _from - 1;
+            final int nf = math.max(1, nt - size + 1);
+            if (_setRange(nf, nt, fromChanged: false)) _rangeChanged();
+          }
+              : null,
+        ),
+        _shortcut(
+          p,
+          _t['whole']!,
+          Icons.select_all_rounded,
+          (_from == 1 && _to == count)
+              ? null
+              : () {
+            if (_setRange(1, count)) _rangeChanged();
+          },
+        ),
+        _shortcut(
+          p,
+          _t['next_range']!,
+          Icons.arrow_forward_ios_rounded,
+          _to < count
+              ? () {
+            final int nf = _to + 1;
+            final int nt = math.min(count, nf + size - 1);
+            if (_setRange(nf, nt)) _rangeChanged();
+          }
+              : null,
+        ),
+      ],
+    );
+  }
+
+  // تمديد النطاق بسرعة: (من) ثابتة و(إلى) تتقدم بخطوات أكبر، حتى نهاية السورة
+  Widget _growShortcuts(AppPalette p, int count) {
+    final int size = _to - _from + 1;
+    final bool canGrow = _to < count;
+
+    VoidCallback? grow(int add) => canGrow
+        ? () {
+      if (_setRange(_from, math.min(count, _to + add), fromChanged: false)) _rangeChanged();
+    }
+        : null;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(_t['grow_hint']!, style: TextStyle(fontFamily: 'KSARegularBold', fontSize: 11, color: p.muted)),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              _shortcut(p, '+${_d(3)}', Icons.add_rounded, grow(3)),
+              _shortcut(p, '+${_d(5)}', Icons.add_rounded, grow(5)),
+              _shortcut(p, '+${_d(10)}', Icons.add_rounded, grow(10)),
+              _shortcut(p, _t['double']!, Icons.unfold_more_rounded, grow(size)),
             ],
           ),
         ],
@@ -325,30 +576,14 @@ class _TahfeezScreenState extends State<TahfeezScreen> {
           const SizedBox(height: 12),
           Row(
             children: [
-              _stepper(p, _t['from']!, _from, () {
-                if (_from > 1) {
-                  setState(() => _from--);
-                  _rangeChanged();
-                }
-              }, () {
-                if (_from < _to) {
-                  setState(() => _from++);
-                  _rangeChanged();
-                }
-              }),
-              _stepper(p, _t['to']!, _to, () {
-                if (_to > _from) {
-                  setState(() => _to--);
-                  _rangeChanged();
-                }
-              }, () {
-                if (_to < count) {
-                  setState(() => _to++);
-                  _rangeChanged();
-                }
-              }),
+              _stepper(p, _t['from']!, _from, true),
+              _stepper(p, _t['to']!, _to, false),
             ],
           ),
+          const SizedBox(height: 4),
+          _rangeSlider(p, count),
+          _rangeShortcuts(p, count),
+          _growShortcuts(p, count),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -432,8 +667,8 @@ class _TahfeezScreenState extends State<TahfeezScreen> {
         onTap: _mode == 0
             ? null
             : () => setState(() {
-                  if (!_revealed.add(n)) _revealed.remove(n);
-                }),
+          if (!_revealed.add(n)) _revealed.remove(n);
+        }),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -580,21 +815,21 @@ class _TahfeezScreenState extends State<TahfeezScreen> {
                     child: _loading
                         ? Center(child: CircularProgressIndicator(color: p.gold))
                         : ListView(
-                            physics: const BouncingScrollPhysics(),
-                            padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
-                            children: [
-                              _stats(p),
-                              const SizedBox(height: 12),
-                              _controls(p),
-                              const SizedBox(height: 10),
-                              if (_mode != 0)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 10),
-                                  child: Text(_t['tap_hint']!, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'KSARegularBold', fontSize: 12, color: p.muted)),
-                                ),
-                              for (final Map<String, dynamic> a in range) _ayahCard(p, a),
-                            ],
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
+                      children: [
+                        _stats(p),
+                        const SizedBox(height: 12),
+                        _controls(p),
+                        const SizedBox(height: 10),
+                        if (_mode != 0)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Text(_t['tap_hint']!, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'KSARegularBold', fontSize: 12, color: p.muted)),
                           ),
+                        for (final Map<String, dynamic> a in range) _ayahCard(p, a),
+                      ],
+                    ),
                   ),
                   if (!_loading) _bottomBar(p),
                 ],
@@ -602,6 +837,89 @@ class _TahfeezScreenState extends State<TahfeezScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// نافذة كتابة رقم الآية مباشرة (تقبل الأرقام العربية والإنجليزية)
+class _NumberDialog extends StatefulWidget {
+  const _NumberDialog({
+    required this.title,
+    required this.hint,
+    required this.initial,
+    required this.p,
+    required this.okLabel,
+    required this.cancelLabel,
+    required this.rtl,
+  });
+
+  final String title;
+  final String hint;
+  final int initial;
+  final AppPalette p;
+  final String okLabel;
+  final String cancelLabel;
+  final bool rtl;
+
+  @override
+  State<_NumberDialog> createState() => _NumberDialogState();
+}
+
+class _NumberDialogState extends State<_NumberDialog> {
+  late final TextEditingController _c = TextEditingController(text: '${widget.initial}');
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  int? _parse(String text) {
+    const String arabic = '٠١٢٣٤٥٦٧٨٩';
+    final StringBuffer b = StringBuffer();
+    for (final int rune in text.runes) {
+      final String ch = String.fromCharCode(rune);
+      final int i = arabic.indexOf(ch);
+      b.write(i >= 0 ? '$i' : ch);
+    }
+    return int.tryParse(b.toString());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = widget.p;
+    return Directionality(
+      textDirection: widget.rtl ? TextDirection.rtl : TextDirection.ltr,
+      child: AlertDialog(
+        backgroundColor: p.tileA,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: p.gold.withValues(alpha: 0.6))),
+        title: Text(widget.title, style: TextStyle(fontFamily: 'KSARegularBold', fontWeight: FontWeight.bold, color: p.text)),
+        content: TextField(
+          controller: _c,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          textAlign: TextAlign.center,
+          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩]'))],
+          style: TextStyle(fontFamily: 'KSARegularBold', fontSize: 24, fontWeight: FontWeight.bold, color: p.gold),
+          decoration: InputDecoration(
+            hintText: widget.hint,
+            hintStyle: TextStyle(fontSize: 12, color: p.muted),
+            enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: p.gold.withValues(alpha: 0.5))),
+            focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: p.gold)),
+          ),
+          onSubmitted: (String text) => Navigator.pop(context, _parse(text)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(widget.cancelLabel, style: TextStyle(fontFamily: 'KSARegularBold', color: p.muted)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, _parse(_c.text)),
+            child: Text(widget.okLabel, style: TextStyle(fontFamily: 'KSARegularBold', fontWeight: FontWeight.bold, color: p.gold)),
+          ),
+        ],
       ),
     );
   }

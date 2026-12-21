@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iftar_widget_label">الإفطار والسحور</string>
+    <string name="iftar_widget_desc">عدّاد الإمساك والإفطار في رمضان</string>
+</resources>

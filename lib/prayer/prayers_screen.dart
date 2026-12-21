@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:adhan/adhan.dart';
 import '../core/app_localizations.dart';
 import '../core/notification_service.dart';
+import 'prayer_tracker_screen.dart';
 
 // ==========================================
 // 🌟 أدوات التصميم (نفس لغة شاشات المصحف والسبحة)
@@ -49,7 +50,7 @@ class _PPalette {
       case 'green':
         return const _PPalette(
           bg: Color(0xFFDCEFE2),
-          overlay: Color(0xE6DCEFE2),
+          overlay: Color(0xDDDCEFE2),
           pattern: Color(0x262E7D4F),
           gold: Color(0xFF8A6D1B),
           tileA: Color(0xFFDDF7E9),
@@ -528,6 +529,54 @@ class _PrayersScreenState extends State<PrayersScreen> {
     );
   }
 
+  static const Map<String, List<String>> _trackerTexts = {
+    'ar': ['متتبع الصلوات', 'علّم صلواتك وتابع التزامك'],
+    'en': ['Prayer Tracker', 'Mark your prayers and track your streak'],
+    'fr': ['Suivi des prières', 'Cochez vos prières et suivez votre série'],
+    'hi': ['नमाज़ ट्रैकर', 'अपनी नमाज़ें चिह्नित करें और निरंतरता देखें'],
+  };
+
+  // بطاقة تفتح متتبع الصلوات
+  Widget _buildTrackerEntry(_PPalette p, String lang) {
+    final List<String> t = _trackerTexts[lang] ?? _trackerTexts['ar']!;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const PrayerTrackerScreen())),
+          child: Ink(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [p.tileA, p.tileB], begin: Alignment.topCenter, end: Alignment.bottomCenter),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: p.gold.withValues(alpha: 0.6), width: 1.3),
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.10), offset: const Offset(0, 3), blurRadius: 8)],
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.fact_check_rounded, color: p.gold, size: 28),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(t[0], style: TextStyle(fontFamily: _uiFont, fontWeight: FontWeight.bold, fontSize: 16, color: p.text)),
+                      const SizedBox(height: 2),
+                      Text(t[1], style: TextStyle(fontFamily: _uiFont, fontSize: 12, color: p.muted)),
+                    ],
+                  ),
+                ),
+                Icon(lang == 'ar' ? Icons.chevron_left_rounded : Icons.chevron_right_rounded, color: p.gold),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildSectionTitle(_PPalette p, String title) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 10, 24, 6),
@@ -654,6 +703,7 @@ class _PrayersScreenState extends State<PrayersScreen> {
                             child: _buildPrayerListItem(p, entry.key, translatedPrayerName, entry.value, isNext, lang),
                           );
                         }),
+                        _buildTrackerEntry(p, lang),
                       ],
                     ),
                   ),

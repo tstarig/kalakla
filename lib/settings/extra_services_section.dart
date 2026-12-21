@@ -40,6 +40,14 @@ const Map<String, Map<String, String>> _extraStrings = {
   },
 };
 
+// عنوان زر ويدجت السحور والإفطار بأربع لغات
+const Map<String, String> _iftarWidgetTitle = {
+  'ar': 'أضف ويدجت السحور والإفطار',
+  'en': 'Add Suhoor & Iftar widget',
+  'fr': 'Ajouter le widget Suhoor & Iftar',
+  'hi': 'सहरी और इफ़्तार विजेट जोड़ें',
+};
+
 class ExtraServicesSection extends StatefulWidget {
   final SetPalette p;
   final String lang;
@@ -126,6 +134,8 @@ class _ExtraServicesSectionState extends State<ExtraServicesSection> {
           setActionTile(p, icon: Icons.widgets_rounded, title: ar ? '\u0623\u0636\u0641 \u0648\u064A\u062F\u062C\u062A \u0627\u0644\u0635\u0644\u0627\u0629' : 'Add prayer widget', onTap: WidgetService.pinPrayerWidget),
           const SizedBox(height: 8),
           setActionTile(p, icon: Icons.add_to_home_screen_rounded, title: ar ? '\u0623\u0636\u0641 \u0648\u064A\u062F\u062C\u062A \u0627\u0644\u0623\u0630\u0643\u0627\u0631' : 'Add azkar widget', onTap: WidgetService.pinAzkarWidget),
+          const SizedBox(height: 8),
+          setActionTile(p, icon: Icons.nightlight_round, title: _iftarWidgetTitle[widget.lang] ?? _iftarWidgetTitle['ar']!, onTap: WidgetService.pinIftarWidget),
         ],
       ),
     );

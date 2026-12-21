@@ -352,29 +352,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   HomeReveal(index: 3, child: _buildRamadanBanner(p, lang)),
                   HomeReveal(
                     index: 4,
-                    child: GridView.count(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      crossAxisCount: 3,
-                      childAspectRatio: 0.92,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      children: [
-                        _buildMenuTile(p, loc?.translate('quran_menu') ?? "المصحف", Icons.menu_book_rounded, const SurahIndexScreen()),
-                        _buildMenuTile(p, loc?.translate('juz_menu') ?? "الأجزاء", Icons.grid_view_rounded, const JuzScreen()),
-                        _buildMenuTile(p, loc?.translate('azkar_title') ?? "الأذكار", Icons.favorite_rounded, const AzkarScreen()),
-                        _buildMenuTile(p, loc?.translate('sebha_title') ?? "السبحة", Icons.fingerprint_rounded, const SebhaScreen()),
-                        _buildMenuTile(p, loc?.translate('prayer_times_title') ?? "المواقيت", Icons.mosque_rounded, const PrayersScreen()),
-                        _buildMenuTile(p, homeExtraTitle(lang, 'imsakiyah'), Icons.nightlight_round, const ImsakiyahScreen()),
-                        _buildMenuTile(p, homeExtraTitle(lang, 'fasting'), Icons.event_available_rounded, const FastingTrackerScreen()),
-                        _buildMenuTile(p, homeExtraTitle(lang, 'hijri'), Icons.calendar_month_rounded, const HijriCalendarScreen()),
-                        _buildMenuTile(p, homeExtraTitle(lang, 'qibla'), Icons.explore_rounded, const QiblaScreen()),
-                        _buildMenuTile(p, Localizations.localeOf(context).languageCode == 'ar' ? 'الختمة' : 'Khatma', Icons.auto_stories_rounded, const KhatmaScreen()),
-                        _buildMenuTile(p, Localizations.localeOf(context).languageCode == 'ar' ? 'التحفيظ' : 'Memorize', Icons.psychology_rounded, const TahfeezScreen()),
-                        _buildMenuTile(p, Localizations.localeOf(context).languageCode == 'ar' ? 'أسماء الله' : 'Names of Allah', Icons.auto_awesome_rounded, const AsmaScreen()),
-                        _buildMenuTile(p, loc?.translate('settings') ?? "الإعدادات", Icons.settings_rounded, const SettingsScreen()),
-                      ],
-                    ),
+                    child: _buildMenuGrid([
+                      _buildMenuTile(p, loc?.translate('quran_menu') ?? "المصحف", Icons.menu_book_rounded, const SurahIndexScreen()),
+                      _buildMenuTile(p, loc?.translate('juz_menu') ?? "الأجزاء", Icons.grid_view_rounded, const JuzScreen()),
+                      _buildMenuTile(p, loc?.translate('azkar_title') ?? "الأذكار", Icons.favorite_rounded, const AzkarScreen()),
+                      _buildMenuTile(p, loc?.translate('sebha_title') ?? "السبحة", Icons.fingerprint_rounded, const SebhaScreen()),
+                      _buildMenuTile(p, loc?.translate('prayer_times_title') ?? "المواقيت", Icons.mosque_rounded, const PrayersScreen()),
+                      _buildMenuTile(p, homeExtraTitle(lang, 'imsakiyah'), Icons.nightlight_round, const ImsakiyahScreen()),
+                      _buildMenuTile(p, homeExtraTitle(lang, 'fasting'), Icons.event_available_rounded, const FastingTrackerScreen()),
+                      _buildMenuTile(p, homeExtraTitle(lang, 'hijri'), Icons.calendar_month_rounded, const HijriCalendarScreen()),
+                      _buildMenuTile(p, homeExtraTitle(lang, 'qibla'), Icons.explore_rounded, const QiblaScreen()),
+                      _buildMenuTile(p, Localizations.localeOf(context).languageCode == 'ar' ? 'الختمة' : 'Khatma', Icons.auto_stories_rounded, const KhatmaScreen()),
+                      _buildMenuTile(p, Localizations.localeOf(context).languageCode == 'ar' ? 'التحفيظ' : 'Memorize', Icons.psychology_rounded, const TahfeezScreen()),
+                      _buildMenuTile(p, Localizations.localeOf(context).languageCode == 'ar' ? 'أسماء الله' : 'Names of Allah', Icons.auto_awesome_rounded, const AsmaScreen()),
+                      _buildMenuTile(p, loc?.translate('settings') ?? "الإعدادات", Icons.settings_rounded, const SettingsScreen()),
+                    ]),
                   ),
                   const SizedBox(height: 22),
                   HomeReveal(index: 5, child: _buildFooter(p, lang)),
@@ -766,6 +758,29 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   // بلاطة القائمة: ميدالية ذهبية للأيقونة + العنوان
+  // شبكة البلاطات بثلاثة أعمدة، والصف الأخير الناقص يتوسّط الشاشة (فيبقى المظهر متوازناً مهما كان عدد البلاطات)
+  Widget _buildMenuGrid(List<Widget> tiles) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        const double spacing = 12;
+        const double aspectRatio = 0.92;
+        final double w = (constraints.maxWidth - spacing * 2) / 3;
+        final double h = w / aspectRatio;
+        final List<Widget> rows = [];
+        for (int i = 0; i < tiles.length; i += 3) {
+          final List<Widget> row = [];
+          for (int j = i; j < i + 3 && j < tiles.length; j++) {
+            if (row.isNotEmpty) row.add(const SizedBox(width: spacing));
+            row.add(SizedBox(width: w, height: h, child: tiles[j]));
+          }
+          if (rows.isNotEmpty) rows.add(const SizedBox(height: spacing));
+          rows.add(Row(mainAxisAlignment: MainAxisAlignment.center, children: row));
+        }
+        return Column(children: rows);
+      },
+    );
+  }
+
   Widget _buildMenuTile(HomePalette p, String title, IconData icon, Widget destination) {
     return Material(
       color: Colors.transparent,

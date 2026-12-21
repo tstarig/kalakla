@@ -78,6 +78,18 @@
                 android:resource="@xml/azkar_widget_info"/>
         </receiver>
 
+        <receiver
+            android:name=".IftarWidgetProvider"
+            android:exported="true"
+            android:label="@string/iftar_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/iftar_widget_info"/>
+        </receiver>
+
         <meta-data
             android:name="flutterEmbedding"
             android:value="2"/>

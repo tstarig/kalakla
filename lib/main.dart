@@ -63,8 +63,9 @@ class _NourAlHudaAppState extends State<NourAlHudaApp> {
 
   Future<void> _checkFirstLaunchAndLanguage() async {
     final prefs = await SharedPreferences.getInstance();
-    bool isFirst = prefs.getBool('is_first_launch') ?? true;
     String? langCode = prefs.getString('selected_language');
+    // إن كانت اللغة محفوظة سابقاً فليس تشغيلاً أول (حتى لو لم تُحفظ قيمة is_first_launch)
+    bool isFirst = (prefs.getBool('is_first_launch') ?? true) && langCode == null;
 
     if (mounted) {
       setState(() {

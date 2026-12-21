@@ -7,9 +7,11 @@ import 'package:hijri/hijri_calendar.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../azkar/azkar_screen.dart';
-import '../main.dart'; // navigatorKey
-import '../prayer/prayers_screen.dart';
+import '../../azkar/azkar_screen.dart';
+import '../../main.dart'; // navigatorKey
+import '../../prayer/hijri_uq.dart';
+import '../../prayer/imsakiyah_screen.dart';
+import '../../prayer/prayers_screen.dart';
 
 /// يكتب بيانات المواقيت والأذكار لويدجت أندرويد، ويطلب تحديثه، ويعالج الضغط عليه.
 class WidgetService {
@@ -17,6 +19,7 @@ class WidgetService {
 
   static const String _prayerProvider = 'com.nour.alhuda.app.PrayerWidgetProvider';
   static const String _azkarProvider = 'com.nour.alhuda.app.AzkarWidgetProvider';
+  static const String _iftarProvider = 'com.nour.alhuda.app.IftarWidgetProvider';
 
   // أذكار قصيرة مشهورة تدور في ويدجت الأذكار
   static const List<String> _azkar = [
@@ -69,24 +72,46 @@ class WidgetService {
   static Future<void> init() async {
     try {
       final Uri? launched = await HomeWidget.initiallyLaunchedFromHomeWidget();
-      _handleUri(launched);
+      // عند التشغيل البارد نفتح الشاشة المطلوبة فور جاهزية الملاح، بلا حركة انتقال
+      _handleUri(launched, 0, true);
       HomeWidget.widgetClicked.listen(_handleUri);
     } catch (e) {
       debugPrint('تعذّر تهيئة مستمع الويدجت: $e');
     }
   }
 
-  static void _handleUri(Uri? uri) {
+  static void _handleUri(Uri? uri, [int attempt = 0, bool instant = false]) {
     if (uri == null) return;
     final NavigatorState? nav = navigatorKey.currentState;
-    if (nav == null) return;
+    if (nav == null) {
+      // الملاح غير جاهز بعد: نعيد المحاولة كل 100 مللي ثانية لمدة ست ثوانٍ تقريباً
+      if (attempt < 60) {
+        Future.delayed(const Duration(milliseconds: 100), () => _handleUri(uri, attempt + 1, instant));
+      }
+      return;
+    }
+    Widget? screen;
     switch (uri.host) {
       case 'prayers':
-        nav.push(MaterialPageRoute(builder: (_) => const PrayersScreen()));
+        screen = const PrayersScreen();
         break;
       case 'azkar':
-        nav.push(MaterialPageRoute(builder: (_) => const AzkarScreen()));
+        screen = const AzkarScreen();
         break;
+      case 'imsakiyah':
+        screen = const ImsakiyahScreen();
+        break;
+    }
+    if (screen == null) return;
+    final Widget target = screen;
+    if (instant) {
+      nav.push(PageRouteBuilder<void>(
+        pageBuilder: (_, __, ___) => target,
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+      ));
+    } else {
+      nav.push(MaterialPageRoute(builder: (_) => target));
     }
   }
 
@@ -97,8 +122,10 @@ class WidgetService {
     try {
       await _savePrayerData();
       await _saveAzkarData();
+      await _saveIftarData();
       await HomeWidget.updateWidget(qualifiedAndroidName: _prayerProvider);
       await HomeWidget.updateWidget(qualifiedAndroidName: _azkarProvider);
+      await HomeWidget.updateWidget(qualifiedAndroidName: _iftarProvider);
     } catch (e) {
       debugPrint('تعذّر تحديث الويدجت: $e');
     }
@@ -158,6 +185,108 @@ class WidgetService {
     await HomeWidget.saveWidgetData<String>('w_hijri_key', _dayKey(today));
   }
 
+  // ---------------------------------------------------------------------------
+  // ويدجت الإفطار: عدّاد الإمساك والإفطار في رمضان، وعدّاد أيام لبدء رمضان قبله
+  // ---------------------------------------------------------------------------
+  static const Map<String, Map<String, String>> _iftarTexts = {
+    'ar': {
+      'title': 'رمضان',
+      'day': 'اليوم {n} من رمضان',
+      'imsak_in': 'الإمساك بعد',
+      'iftar_in': 'الإفطار بعد',
+      'imsak': 'الإمساك',
+      'iftar': 'الإفطار',
+      'before': 'يبدأ رمضان بعد {n} يوماً',
+      'tomorrow': 'يبدأ رمضان غداً بإذن الله',
+      'after': 'تقبّل الله طاعاتكم',
+      'open': 'افتح التطبيق لتحديث الأوقات',
+    },
+    'en': {
+      'title': 'Ramadan',
+      'day': 'Day {n} of Ramadan',
+      'imsak_in': 'Imsak in',
+      'iftar_in': 'Iftar in',
+      'imsak': 'Imsak',
+      'iftar': 'Iftar',
+      'before': 'Ramadan starts in {n} days',
+      'tomorrow': 'Ramadan starts tomorrow, God willing',
+      'after': 'May Allah accept your worship',
+      'open': 'Open the app to refresh times',
+    },
+    'fr': {
+      'title': 'Ramadan',
+      'day': 'Jour {n} du Ramadan',
+      'imsak_in': 'Imsak dans',
+      'iftar_in': 'Iftar dans',
+      'imsak': 'Imsak',
+      'iftar': 'Iftar',
+      'before': 'Le Ramadan commence dans {n} jours',
+      'tomorrow': 'Le Ramadan commence demain',
+      'after': 'Qu\'Allah accepte vos adorations',
+      'open': 'Ouvrez l\'application pour actualiser',
+    },
+    'hi': {
+      'title': 'रमज़ान',
+      'day': 'रमज़ान का दिन {n}',
+      'imsak_in': 'इम्साक में',
+      'iftar_in': 'इफ़्तार में',
+      'imsak': 'इम्साक',
+      'iftar': 'इफ़्तार',
+      'before': 'रमज़ान {n} दिन में शुरू होगा',
+      'tomorrow': 'रमज़ान कल से शुरू',
+      'after': 'अल्लाह आपकी इबादत क़ुबूल करे',
+      'open': 'समय अपडेट करने के लिए ऐप खोलें',
+    },
+  };
+
+  // دعاء الإفطار (ذهب الظمأ...) يُعرض بالعربية في كل اللغات
+  static const String _iftarDua = 'ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ';
+
+  static Future<void> _saveIftarData() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final double lat = prefs.getDouble('latitude') ?? 24.7136;
+    final double lng = prefs.getDouble('longitude') ?? 46.6753;
+    final String lang = prefs.getString('selected_language') ?? 'ar';
+    final String theme = prefs.getString('app_theme') ?? 'classic';
+
+    final Coordinates coordinates = Coordinates(lat, lng);
+    final CalculationParameters params = CalculationMethod.umm_al_qura.getParameters();
+
+    // الإمساك قبل الفجر بعشر دقائق (كما في الإمساكية). نحفظ ثمانية أيام.
+    final DateTime today = DateTime.now();
+    final List<Map<String, dynamic>> days = [];
+    for (int i = 0; i < 8; i++) {
+      final DateTime d = today.add(Duration(days: i));
+      final PrayerTimes pt = PrayerTimes(coordinates, DateComponents(d.year, d.month, d.day), params);
+      final DateTime imsak = pt.fajr.subtract(const Duration(minutes: 10));
+      final HijriDate? h = HijriUq.fromGregorian(DateTime(d.year, d.month, d.day));
+      days.add({
+        'key': _dayKey(d),
+        'imsak': imsak.millisecondsSinceEpoch,
+        'iftar': pt.maghrib.millisecondsSinceEpoch,
+        'imsak_txt': _fmt(imsak, lang),
+        'iftar_txt': _fmt(pt.maghrib, lang),
+        'rday': (h != null && h.month == 9) ? h.day : 0,
+      });
+    }
+
+    // بداية رمضان القادم (أو الحالي)
+    final HijriDate? hj = HijriUq.fromGregorian(DateTime(today.year, today.month, today.day));
+    int year = hj?.year ?? 1448;
+    if (hj != null && hj.month >= 10) year += 1;
+    if (!HijriUq.supports(year)) year = HijriUq.lastYear;
+    final DateTime start = HijriUq.toGregorian(year, 9, 1);
+
+    final Map<String, String> labels = Map<String, String>.from(_iftarTexts[lang] ?? _iftarTexts['ar']!);
+    labels['dua'] = _iftarDua;
+
+    await HomeWidget.saveWidgetData<String>('w_theme', theme);
+    await HomeWidget.saveWidgetData<String>('w_lang', lang);
+    await HomeWidget.saveWidgetData<String>('w_iftar_days', jsonEncode(days));
+    await HomeWidget.saveWidgetData<String>('w_iftar_start_ms', DateTime(start.year, start.month, start.day).millisecondsSinceEpoch.toString());
+    await HomeWidget.saveWidgetData<String>('w_iftar_labels', jsonEncode(labels));
+  }
+
   static Future<void> _saveAzkarData() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String lang = prefs.getString('selected_language') ?? 'ar';
@@ -180,4 +309,5 @@ class WidgetService {
 
   static Future<void> pinPrayerWidget() => HomeWidget.requestPinWidget(qualifiedAndroidName: _prayerProvider);
   static Future<void> pinAzkarWidget() => HomeWidget.requestPinWidget(qualifiedAndroidName: _azkarProvider);
+  static Future<void> pinIftarWidget() => HomeWidget.requestPinWidget(qualifiedAndroidName: _iftarProvider);
 }

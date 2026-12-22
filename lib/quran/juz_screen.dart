@@ -308,7 +308,7 @@ class _JuzPalette {
   });
 }
 
-class _JuzScreenState extends State<JuzScreen> {
+class _JuzScreenState extends State<JuzScreen> with WidgetsBindingObserver {
   String _currentTheme = 'classic';
   Color backgroundColor = const Color(0xFFFDF5E6);
 
@@ -363,7 +363,19 @@ class _JuzScreenState extends State<JuzScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadThemeSettings();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _loadThemeSettings();
   }
 
   Future<void> _loadThemeSettings() async {
@@ -474,11 +486,24 @@ class _JuzScreenState extends State<JuzScreen> {
       backgroundColor: backgroundColor,
       body: Stack(
         children: [
-          Opacity(
-            opacity: 0.1,
-            child: Container(
-              decoration: const BoxDecoration(
-                image: DecorationImage(image: AssetImage("assets/images/face.jpg"), fit: BoxFit.cover),
+          Positioned.fill(
+            child: Opacity(
+              opacity: 0.18,
+              child: Image.asset(
+                "assets/images/face.jpg",
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ColoredBox(
+                color: switch (_currentTheme) {
+                  'dark' => const Color(0xA6121212),
+                  'green' => const Color(0x99DCEFE2),
+                  'colorful' => const Color(0xA60F172A),
+                  _ => const Color(0x99FDF5E6),
+                },
               ),
             ),
           ),
@@ -653,7 +678,14 @@ class _JuzScreenState extends State<JuzScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: p.card,
+        color: _currentTheme == 'green' ? null : p.card,
+        gradient: _currentTheme == 'green'
+            ? const LinearGradient(
+          colors: [Color(0xFFDDF7E9), Color(0xFFA8E6C4)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        )
+            : null,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: p.gold.withValues(alpha: 0.55), width: 1.4),
         boxShadow: [

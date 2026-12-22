@@ -358,13 +358,29 @@ class _KhatmaScreenState extends State<KhatmaScreen> with WidgetsBindingObserver
             borderRadius: BorderRadius.circular(18),
           ),
           child: Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, color: appOnGold, size: 22),
-                const SizedBox(width: 8),
-                Text(label, style: const TextStyle(fontFamily: 'KSARegularBold', fontSize: 15, fontWeight: FontWeight.bold, color: appOnGold)),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, color: appOnGold, size: 20),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: 'KSARegularBold',
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: appOnGold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

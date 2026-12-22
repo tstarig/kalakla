@@ -6,6 +6,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class TafseerBook {
   final String id;
@@ -24,13 +25,25 @@ class QuranDbHelper {
   QuranDbHelper._internal();
   static QuranDbHelper get instance => _instance ??= QuranDbHelper._internal();
 
+  // ارفع هذا الرقم (2، 3...) كلما غيّرت quran_app.db أو qn_azkar_final.db في assets
+  static const int _assetsVersion = 1;
+  static const String _assetsVersionKey = 'db_assets_version';
+
   // --- 1. دالة التهيئة الشاملة ---
   static Future<void> initAllDatabases() async {
     String databasesPath = await getDatabasesPath();
 
-    await _copyAssetToFile(databasesPath, "quran_app.db", true);
+    // النسخ من الأصول يتم مرة واحدة فقط (أو عند رفع _assetsVersion) بدل كل تشغيل
+    final prefs = await SharedPreferences.getInstance();
+    final bool needRefresh = (prefs.getInt(_assetsVersionKey) ?? 0) != _assetsVersion;
+
+    await _copyAssetToFile(databasesPath, "quran_app.db", needRefresh);
     await _copyAssetToFile(databasesPath, "q_cities.db", false);
-    await _copyAssetToFile(databasesPath, "qn_azkar_final.db", true);
+    await _copyAssetToFile(databasesPath, "qn_azkar_final.db", needRefresh);
+
+    if (needRefresh) {
+      await prefs.setInt(_assetsVersionKey, _assetsVersion);
+    }
 
     _quranDb = await openDatabase(join(databasesPath, "quran_app.db"));
     _azkarDb = await openDatabase(join(databasesPath, "qn_azkar_final.db"));

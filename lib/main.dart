@@ -11,28 +11,47 @@ import 'home/language_selection_screen.dart';
 import 'prayer/prayers_screen.dart'; // 👈 ضروري لتعريف المسار
 import 'quran/quran_screen.dart';   // 👈 ضروري لتعريف المسار
 import 'core/widget_service.dart';
+import 'package:home_widget/home_widget.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
+Uri? initialWidgetUri;
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final sw = Stopwatch()..start();
 
-  try {
-    await initializeDateFormatting('ar', null);
-    await QuranDbHelper.initAllDatabases();
-    await NotificationService.instance.initialize();
-    await NotificationService.instance.createChannels();
-  } catch (e, st) {
-    debugPrint("❌ خطأ فادح أثناء التهيئة: $e\n$st");
+  // التهيئات مستقلة عن بعضها فنشغّلها معاً بدل الانتظار واحدة بعد الأخرى
+  Future<void> safe(String name, Future<void> Function() job) async {
+    try {
+      await job();
+      debugPrint('STARTUP: $name ${sw.elapsedMilliseconds}ms');
+    } catch (e, st) {
+      debugPrint("❌ خطأ أثناء تهيئة $name: $e\n$st");
+    }
   }
 
+  await Future.wait([
+    safe('dates', () => initializeDateFormatting('ar', null)),
+    safe('quranDb', () => QuranDbHelper.initAllDatabases()),
+    safe('notifications', () async {
+      await NotificationService.instance.initialize();
+      await NotificationService.instance.createChannels();
+    }),
+    safe('widgetLaunch', () async {
+      initialWidgetUri = await HomeWidget.initiallyLaunchedFromHomeWidget();
+    }),
+  ]);
+  debugPrint('STARTUP: ready ${sw.elapsedMilliseconds}ms');
   runApp(const NourAlHudaApp());
 
-  // 🌟 الجدولة والمهام الثقيلة تعمل بعد ظهور الواجهة لضمان إقلاع فوري وسريع
-  NotificationService.instance.scheduleAyatKursyAlarm();
-  NotificationService.instance.scheduleAllPrayersFromSavedLocation();
-  // تجديد التذكيرات (السحور والأذكار وآية اليوم والعيد...) عند كل تشغيل حتى لا تنتهي نافذة الثلاثين يوماً
-  NotificationService.instance.rescheduleAllReminders();
+  // 🌟 الجدولة والمهام الثقيلة تعمل بعد رسم أول شاشة (بتأخير ثوانٍ) كي لا تنافس الواجهة
+  Future.delayed(const Duration(seconds: 3), () {
+    NotificationService.instance.scheduleAyatKursyAlarm();
+    NotificationService.instance.scheduleAllPrayersFromSavedLocation();
+    // تجديد التذكيرات (السحور والأذكار وآية اليوم والعيد...) حتى لا تنتهي نافذة الثلاثين يوماً
+    NotificationService.instance.rescheduleAllReminders();
+  });
 }
 
 class NourAlHudaApp extends StatefulWidget {
@@ -79,10 +98,11 @@ class _NourAlHudaAppState extends State<NourAlHudaApp> {
       });
 
       // تهيئة الويدجت بعد ظهور الواجهة الرئيسية
+      // تهيئة مستمع الويدجت فوراً، وتحديث البيانات في الخلفية
       WidgetsBinding.instance.addPostFrameCallback((_) {
         WidgetService.init();
-        WidgetService.updateAll();
       });
+      Future.microtask(() => WidgetService.updateAll());
     }
   }
 

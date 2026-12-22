@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_palette.dart';
 import 'hijri_uq.dart';
+import 'prayer_palette.dart';
 
 // ===========================================================================
 // التقويم الهجري (أم القرى): شبكة الشهر بالتاريخين، ومناسبات إسلامية بعلامات ملونة،
@@ -253,7 +254,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
       case 'dark':
         return const [Color(0xFF2B2B2B), Color(0xFF141414)];
       case 'green':
-        return const [Color(0xFF1F6B27), Color(0xFF0B3010)];
+        return const [Color(0xFF2E9A68), Color(0xFF175F3E)];
       case 'colorful':
         return const [Color(0xFF1E3A8A), Color(0xFF0B1B4D)];
       default:
@@ -696,7 +697,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
   }
 
   void _showMonthPicker() {
-    final AppPalette p = AppPalette.of(_theme);
+    final AppPalette p = prayerPalette(_theme);
     final Map<String, String> t = _tr;
     int year = HijriUq.firstYear + _page ~/ 12;
 
@@ -767,7 +768,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
   }
 
   void _showConverter() {
-    final AppPalette p = AppPalette.of(_theme);
+    final AppPalette p = prayerPalette(_theme);
     final Map<String, String> t = _tr;
     final HijriDate base = _todayHijri ?? const HijriDate(1448, 1, 1);
     DateTime gDate = _today;
@@ -856,6 +857,13 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
                           firstDate: DateTime(2018, 11, 1),
                           lastDate: DateTime(2058, 1, 1),
                           helpText: t['pick_date'],
+                          builder: (BuildContext ctx, Widget? child) {
+                            final bool darkTheme = _theme == 'dark' || _theme == 'colorful';
+                            final ColorScheme base = darkTheme
+                                ? ColorScheme.dark(primary: p.gold, onPrimary: appOnGold, surface: p.tileA, onSurface: p.text)
+                                : ColorScheme.light(primary: p.gold, onPrimary: appOnGold, surface: p.tileA, onSurface: p.text);
+                            return Theme(data: Theme.of(ctx).copyWith(colorScheme: base), child: child!);
+                          },
                         );
                         if (picked != null) setSheet(() => gDate = picked);
                       },
@@ -934,10 +942,8 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
           Container(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: c.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: c.withValues(alpha: 0.4), width: 1.0),
+            decoration: appCardDecoration(p, radius: 14).copyWith(
+              border: Border.all(color: c.withValues(alpha: 0.65), width: 1.2),
             ),
             child: Row(
               children: [
@@ -1004,7 +1010,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette p = AppPalette.of(_theme);
+    final AppPalette p = prayerPalette(_theme);
 
     return Directionality(
       textDirection: _lang == 'ar' ? TextDirection.rtl : TextDirection.ltr,

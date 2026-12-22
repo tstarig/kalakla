@@ -207,7 +207,7 @@ Widget setActionTile(SetPalette p, {required IconData icon, required String titl
             Expanded(
               child: Text(
                 title,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontFamily: 'KSARegularBold', fontSize: 14, fontWeight: FontWeight.bold, color: p.text),
               ),

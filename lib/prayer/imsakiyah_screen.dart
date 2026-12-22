@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_palette.dart';
+import 'prayer_palette.dart';
 import 'hijri_uq.dart';
 
 // ===========================================================================
@@ -263,7 +264,7 @@ class _ImsakiyahScreenState extends State<ImsakiyahScreen> {
       case 'dark':
         return const [Color(0xFF2B2B2B), Color(0xFF141414)];
       case 'green':
-        return const [Color(0xFF1F6B27), Color(0xFF0B3010)];
+        return const [Color(0xFF2E9A68), Color(0xFF175F3E)];
       case 'colorful':
         return const [Color(0xFF1E3A8A), Color(0xFF0B1B4D)];
       default:
@@ -563,7 +564,7 @@ class _ImsakiyahScreenState extends State<ImsakiyahScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette p = AppPalette.of(_theme);
+    final AppPalette p = prayerPalette(_theme);
     final Map<String, String> t = _tr;
 
     return Directionality(

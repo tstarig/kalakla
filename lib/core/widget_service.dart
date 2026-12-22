@@ -20,6 +20,9 @@ class WidgetService {
   static const String _prayerProvider = 'com.nour.alhuda.app.PrayerWidgetProvider';
   static const String _azkarProvider = 'com.nour.alhuda.app.AzkarWidgetProvider';
   static const String _iftarProvider = 'com.nour.alhuda.app.IftarWidgetProvider';
+  static Uri? _lastHandledUri;
+  static DateTime? _lastHandledAt;
+  static String? _activeWidgetRoute;
 
   // أذكار قصيرة مشهورة تدور في ويدجت الأذكار
   static const List<String> _azkar = [
@@ -69,12 +72,25 @@ class WidgetService {
   // ---------------------------------------------------------------------------
   // التهيئة: مستمعو الضغط على الويدجت
   // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+  // التهيئة: مستمعو الضغط على الويدجت
+  // ---------------------------------------------------------------------------
   static Future<void> init() async {
     try {
-      final Uri? launched = await HomeWidget.initiallyLaunchedFromHomeWidget();
-      // عند التشغيل البارد نفتح الشاشة المطلوبة فور جاهزية الملاح، بلا حركة انتقال
-      _handleUri(launched, 0, true);
-      HomeWidget.widgetClicked.listen(_handleUri);
+      final Uri? launched =
+          initialWidgetUri ?? await HomeWidget.initiallyLaunchedFromHomeWidget();
+      initialWidgetUri = null;
+      if (launched != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _handleUri(launched, 0, true);
+        });
+      }
+      HomeWidget.widgetClicked.listen((Uri? uri) {
+        if (uri == null) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _handleUri(uri, 0, false);
+        });
+      });
     } catch (e) {
       debugPrint('تعذّر تهيئة مستمع الويدجت: $e');
     }
@@ -82,37 +98,66 @@ class WidgetService {
 
   static void _handleUri(Uri? uri, [int attempt = 0, bool instant = false]) {
     if (uri == null) return;
+
+    final DateTime now = DateTime.now();
+    if (_lastHandledUri?.toString() == uri.toString() &&
+        _lastHandledAt != null &&
+        now.difference(_lastHandledAt!).inMilliseconds < 1500) {
+      return;
+    }
+
     final NavigatorState? nav = navigatorKey.currentState;
     if (nav == null) {
-      // الملاح غير جاهز بعد: نعيد المحاولة كل 100 مللي ثانية لمدة ست ثوانٍ تقريباً
       if (attempt < 60) {
-        Future.delayed(const Duration(milliseconds: 100), () => _handleUri(uri, attempt + 1, instant));
+        Future.delayed(
+          const Duration(milliseconds: 100),
+              () => _handleUri(uri, attempt + 1, instant),
+        );
       }
       return;
     }
+
     Widget? screen;
+    String? routeName;
     switch (uri.host) {
       case 'prayers':
         screen = const PrayersScreen();
+        routeName = '/widget_prayers';
         break;
       case 'azkar':
         screen = const AzkarScreen();
+        routeName = '/widget_azkar';
         break;
       case 'imsakiyah':
         screen = const ImsakiyahScreen();
+        routeName = '/widget_imsakiyah';
         break;
     }
-    if (screen == null) return;
+    if (screen == null || routeName == null) return;
+    if (_activeWidgetRoute == routeName) return;
+
+    _lastHandledUri = uri;
+    _lastHandledAt = now;
+    _activeWidgetRoute = routeName;
+
     final Widget target = screen;
-    if (instant) {
-      nav.push(PageRouteBuilder<void>(
-        pageBuilder: (_, __, ___) => target,
-        transitionDuration: Duration.zero,
-        reverseTransitionDuration: Duration.zero,
-      ));
-    } else {
-      nav.push(MaterialPageRoute(builder: (_) => target));
-    }
+    final Route<void> route = instant
+        ? PageRouteBuilder<void>(
+      settings: RouteSettings(name: routeName),
+      pageBuilder: (context, animation, secondaryAnimation) => target,
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
+    )
+        : MaterialPageRoute<void>(
+      settings: RouteSettings(name: routeName),
+      builder: (_) => target,
+    );
+
+    nav.push(route).whenComplete(() {
+      if (_activeWidgetRoute == routeName) {
+        _activeWidgetRoute = null;
+      }
+    });
   }
 
   // ---------------------------------------------------------------------------
